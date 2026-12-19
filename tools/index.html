@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>便利ツール集</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#edf3ef; --surface:#ffffff; --surface2:#f4f8f5; --ink:#14211a; --muted:#5b6f63;
+    --line:#d8e3db; --accent:#0d7a4e; --accent-soft:#dff2e7; --orange:#e8762d; --orange-soft:#fdeadd;
+    --danger:#c93a3a; --shadow:0 10px 30px rgba(20,50,35,.08);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1410; --surface:#132019; --surface2:#182820; --ink:#e9f3ec; --muted:#9db4a7;
+      --line:#24382d; --accent:#35c48d; --accent-soft:#173528; --orange:#f59a4e; --orange-soft:#38271a;
+      --danger:#ff7b7b; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .mono{font-family:"IBM Plex Mono",monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px 72px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:44px 0 8px}
+  .hero h1{font-size:clamp(30px,5.4vw,46px);font-weight:900;line-height:1.25;margin:0 0 10px;letter-spacing:.01em}
+  .hero h1 .hl{color:var(--accent)}
+  .hero p{margin:0;color:var(--muted);font-size:16px;max-width:34em}
+  .hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .hero-meta span{
+    font-size:13px;font-weight:700;padding:5px 12px;border:1px solid var(--line);
+    border-radius:999px;background:var(--surface);color:var(--muted);
+  }
+  .hero-meta b{color:var(--orange);font-family:"IBM Plex Mono",monospace}
+
+  /* ---------- search + chips ---------- */
+  .toolbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:18px 0 12px}
+  .search{position:relative}
+  .search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--muted);pointer-events:none}
+  .search input[type="text"]{
+    width:100%;height:52px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);
+    color:var(--ink);font:inherit;font-size:16px;padding:0 16px 0 48px;outline:none;
+  }
+  .search input:focus{border-color:var(--accent)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .chip{
+    min-height:40px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);
+    background:var(--surface);color:var(--muted);font:inherit;font-weight:700;font-size:14px;cursor:pointer;
+  }
+  .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){ .chip[aria-pressed="true"]{color:#0b1410} }
+
+  /* ---------- tool grid ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:10px}
+  .card{
+    text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:20px;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:8px;
+    transition:border-color .15s, transform .15s, box-shadow .15s;min-height:44px;
+  }
+  .card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+  .card:focus-visible,.chip:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+  .card .icon{
+    width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent);
+  }
+  .card .icon svg{width:24px;height:24px}
+  .card:nth-child(3n+2) .icon{background:var(--orange-soft);color:var(--orange)}
+  .card h2{font-size:17px;font-weight:900;margin:2px 0 0}
+  .card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+  .card .cat{font-size:11.5px;font-weight:700;color:var(--orange);letter-spacing:.08em}
+  .empty{display:none;text-align:center;color:var(--muted);padding:48px 0}
+  .empty button{margin-top:12px}
+
+  /* ---------- tool view ---------- */
+  .tool{display:none;padding-top:26px}
+  .tool.open{display:block}
+  .back{
+    display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px 8px 10px;
+    border:1.5px solid var(--line);border-radius:999px;background:var(--surface);
+    font:inherit;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;
+  }
+  .back svg{width:18px;height:18px}
+  .tool-head{display:flex;align-items:center;gap:16px;margin:20px 0 6px}
+  .tool-head .icon{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+  .tool-head .icon svg{width:30px;height:30px}
+  .tool-head h2{margin:0;font-size:clamp(24px,4vw,32px);font-weight:900;line-height:1.2}
+  .tool-head p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+  .panel{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:24px;margin-top:18px;box-shadow:var(--shadow)}
+  .panel h3{margin:0 0 14px;font-size:16px;font-weight:900}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:720px){ .cols{grid-template-columns:1fr} .panel{padding:18px} }
+
+  label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  input[type="text"],input[type="number"],input[type="date"],select,textarea{
+    width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2);
+    color:var(--ink);font:inherit;font-size:16px;padding:11px 14px;outline:none;min-height:48px;
+  }
+  textarea{resize:vertical;line-height:1.7}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .row>*{flex:1;min-width:110px}
+  .row .narrow{flex:0 1 130px}
+  .btn{
+    min-height:48px;padding:11px 22px;border-radius:12px;border:1.5px solid var(--line);
+    background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){ .btn.primary{color:#0b1410} }
+  .btn.warn{background:var(--orange);border-color:var(--orange);color:#fff}
+  .btn:active{transform:translateY(1px)}
+  .btn.small{min-height:42px;padding:8px 16px;font-size:14px}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .btnrow .btn{flex:1;min-width:120px}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:18px}
+  .stat{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .stat .v{font-family:"IBM Plex Mono",monospace;font-size:26px;font-weight:600;line-height:1.2;color:var(--accent)}
+  .stat .k{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:2px}
+  .result-big{font-family:"IBM Plex Mono",monospace;font-size:clamp(28px,6vw,40px);font-weight:600;color:var(--accent);line-height:1.25;word-break:break-all}
+  .note{color:var(--muted);font-size:13px;margin-top:12px}
+  .error{color:var(--danger);font-weight:700;font-size:14px;margin-top:12px;white-space:pre-wrap;word-break:break-all}
+  .okmsg{color:var(--accent);font-weight:700;font-size:14px;margin-top:12px}
+
+  .checks{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .checks label{
+    display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;cursor:pointer;
+    border:1.5px solid var(--line);border-radius:999px;font-weight:700;font-size:14px;background:var(--surface2);
+  }
+  .checks input{width:18px;height:18px;accent-color:var(--accent)}
+  input[type="range"]{width:100%;accent-color:var(--accent);height:44px}
+
+  .meter{height:10px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:14px}
+  .meter i{display:block;height:100%;width:0;background:var(--orange);border-radius:999px;transition:width .3s,background .3s}
+  .pw-out{
+    font-family:"IBM Plex Mono",monospace;font-size:clamp(17px,3.4vw,22px);word-break:break-all;
+    background:var(--surface2);border:1.5px dashed var(--line);border-radius:14px;padding:18px;line-height:1.6;
+  }
+
+  /* timer */
+  .timer-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 2px}
+  .ring{position:relative;width:230px;height:230px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .track{fill:none;stroke:var(--line);stroke-width:12}
+  .ring .prog{fill:none;stroke:var(--accent);stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset .3s linear, stroke .3s}
+  .ring.break .prog{stroke:var(--orange)}
+  .ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .ring .time{font-family:"IBM Plex Mono",monospace;font-size:46px;font-weight:600;line-height:1}
+  .ring .phase{font-weight:900;color:var(--accent);font-size:15px}
+  .ring.break .phase{color:var(--orange)}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+  .sw-time{font-family:"IBM Plex Mono",monospace;font-size:clamp(44px,11vw,68px);font-weight:600;text-align:center;line-height:1.15}
+  .laps{list-style:none;margin:18px 0 0;padding:0}
+  .laps li{display:flex;justify-content:space-between;gap:12px;padding:10px 4px;border-top:1px solid var(--line);font-family:"IBM Plex Mono",monospace;font-size:15px}
+  .laps .best{color:var(--accent);font-weight:600}
+
+  table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+  th,td{padding:10px 8px;border-top:1px solid var(--line);text-align:left}
+  th{color:var(--muted);font-size:13px}
+  td.num,th.num{text-align:right;font-family:"IBM Plex Mono",monospace}
+
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:10px;margin-top:16px}
+  .swatch{border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;padding:0;background:var(--surface);font:inherit;min-height:44px}
+  .swatch i{display:block;height:44px}
+  .swatch span{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;padding:5px 2px;color:var(--muted)}
+  .color-preview{height:110px;border-radius:14px;border:1.5px solid var(--line);display:flex;align-items:flex-end;padding:12px;font-family:"IBM Plex Mono",monospace;font-weight:600}
+  input[type="color"]{width:100%;height:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2);padding:6px;cursor:pointer}
+
+  .winner{
+    text-align:center;font-size:clamp(30px,7vw,46px);font-weight:900;color:var(--orange);
+    min-height:1.4em;padding:18px 8px 6px;word-break:break-all;line-height:1.3;
+  }
+  .shuffle-list{list-style:none;counter-reset:sh;margin:16px 0 0;padding:0}
+  .shuffle-list li{counter-increment:sh;padding:10px 14px;border-top:1px solid var(--line);font-weight:700;display:flex;gap:14px}
+  .shuffle-list li::before{content:counter(sh);font-family:"IBM Plex Mono",monospace;color:var(--accent);font-weight:600;min-width:2ch}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:var(--ink);color:var(--bg);font-weight:700;font-size:14.5px;
+    padding:12px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;
+    box-shadow:var(--shadow);max-width:90vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  footer{margin-top:56px;color:var(--muted);font-size:13px;text-align:center}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;scroll-behavior:auto !important}
+    .card:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ HOME ============ -->
+  <div id="home">
+    <header class="hero">
+      <h1>数える、測る、換える、選ぶ。<br><span class="hl">日常の小さな計算</span>を、ひとつの場所に。</h1>
+      <p>文章の文字数から、割り勘、ランニングのペース、パスワード生成まで。使いたい道具を選ぶだけですぐ使えます。</p>
+      <div class="hero-meta">
+        <span><b>12</b> のツール</span>
+        <span>スマホでもPCでも</span>
+        <span>入力はページの中で処理</span>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search" type="text" placeholder="ツールを探す（例：割り勘、タイマー、色）" aria-label="ツールを検索">
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="カテゴリで絞り込む"></div>
+    </div>
+
+    <main class="grid" id="grid"></main>
+    <div class="empty" id="empty">
+      <p>その条件のツールは見つかりませんでした。</p>
+      <button class="btn small" id="clearFilter" type="button">絞り込みをリセット</button>
+    </div>
+  </div>
+
+  <!-- ============ TOOL SHELL ============ -->
+  <section class="tool" id="toolView" aria-live="polite">
+    <button class="back" id="backBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>
+      ツール一覧へ
+    </button>
+    <div class="tool-head">
+      <div class="icon" id="toolIcon"></div>
+      <div>
+        <h2 id="toolTitle"></h2>
+        <p id="toolDesc"></p>
+      </div>
+    </div>
+    <div id="toolBody"></div>
+  </section>
+
+  <footer>便利ツール集 — 必要なときに、すぐ開ける道具箱。</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+var $ = function(s, el){ return (el||document).querySelector(s); };
+var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
+
+var toastTimer = null;
+function toast(msg){
+  var t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+}
+function copyText(text, label){
+  if(!text){ toast("コピーする内容がありません"); return; }
+  function done(){ toast((label||"") + "コピーしました"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }
+    catch(e){ toast("コピーできませんでした"); }
+    document.body.removeChild(ta);
+  }
+}
+function fmt(n){ return Number(n).toLocaleString("ja-JP"); }
+function pad(n, w){ n = String(n); while(n.length < (w||2)) n = "0" + n; return n; }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+/* ================= icons ================= */
+function icon(paths){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+}
+var ICONS = {
+  counter: icon('<path d="M4 6h16M4 12h16M4 18h9"/><path d="M17.5 15.5 21 19l-3.5 3.5" transform="translate(0,-2.5)"/>'),
+  password: icon('<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/>'),
+  pomodoro: icon('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2.5h6"/>'),
+  stopwatch: icon('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l3 2M9.5 2.5h5M12 2.5V6"/>'),
+  pace: icon('<path d="M4 19a9 9 0 1 1 16 0"/><path d="M12 15l4.5-5.5"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/>'),
+  money: icon('<circle cx="12" cy="12" r="9"/><path d="M8.5 7 12 12l3.5-5M12 12v5.5M9.5 14h5M9.5 16.5h5"/>'),
+  unit: icon('<path d="M4 7h13M13.5 3.5 17 7l-3.5 3.5M20 17H7M10.5 13.5 7 17l3.5 3.5"/>'),
+  date: icon('<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/>'),
+  color: icon('<path d="M12 3.5s6.5 7 6.5 11a6.5 6.5 0 0 1-13 0c0-4 6.5-11 6.5-11Z"/><path d="M9.5 14.5a2.8 2.8 0 0 0 2.5 3"/>'),
+  json: icon('<path d="M8 4c-2 0-2.5 1-2.5 3v3c0 1.4-.8 2-2 2 1.2 0 2 .6 2 2v3c0 2 .5 3 2.5 3M16 4c2 0 2.5 1 2.5 3v3c0 1.4.8 2 2 2-1.2 0-2 .6-2 2v3c0 2-.5 3-2.5 3"/>'),
+  encode: icon('<path d="m8 8-4.5 4L8 16M16 8l4.5 4L16 16M13.5 4.5l-3 15"/>'),
+  lottery: icon('<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.6" cy="8.6" r="1.5" fill="currentColor" stroke="none"/><circle cx="15.4" cy="8.6" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="8.6" cy="15.4" r="1.5" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1.5" fill="currentColor" stroke="none"/>')
+};
+
+/* ================= tool definitions ================= */
+var TOOLS = [
+  { id:"counter", cat:"文章", name:"文字数カウンター", desc:"文字数・行数・読了時間の目安をその場で数えます。", kw:"もじすう 文字 カウント レポート 原稿 行数 バイト" },
+  { id:"password", cat:"セキュリティ", name:"パスワード生成", desc:"長さと文字の種類を選んで、強いパスワードを作ります。", kw:"ぱすわーど 暗証番号 ランダム 安全 強度" },
+  { id:"pomodoro", cat:"時間", name:"ポモドーロタイマー", desc:"集中と休憩を繰り返して、勉強や作業のリズムを作ります。", kw:"たいまー 集中 勉強 休憩 25分" },
+  { id:"stopwatch", cat:"時間", name:"ストップウォッチ", desc:"ラップタイムも記録できる、シンプルな計測タイマー。", kw:"すとっぷうぉっち 計測 ラップ スプリット" },
+  { id:"pace", cat:"スポーツ", name:"ランニングペース計算", desc:"距離とタイムから1kmあたりのペースと、レース予測を出します。", kw:"らんにんぐ ペース マラソン タイム 速度 km" },
+  { id:"money", cat:"お金", name:"割り勘・税込計算", desc:"割り勘の端数処理と、消費税・割引の計算をまとめて。", kw:"わりかん 割り勘 税込 消費税 割引 お金 幹事" },
+  { id:"unit", cat:"変換", name:"単位変換", desc:"長さ・重さ・温度・データ量・速さを相互に変換します。", kw:"たんい 変換 インチ ポンド 摂氏 華氏 MB GB" },
+  { id:"date", cat:"時間", name:"日付・カウントダウン", desc:"2つの日付の間隔、目標日までの日数、○日後の日付。", kw:"ひづけ 日数 カウントダウン あと何日 年齢 締切" },
+  { id:"color", cat:"デザイン", name:"カラー変換", desc:"HEX・RGB・HSLの相互変換と、濃淡パレットの作成。", kw:"いろ 色 カラー HEX RGB HSL パレット" },
+  { id:"json", cat:"開発", name:"JSON整形", desc:"JSONを見やすく整形・圧縮し、文法エラーもチェック。", kw:"じぇいそん 整形 フォーマット 圧縮 検証" },
+  { id:"encode", cat:"開発", name:"Base64・URL変換", desc:"Base64とURLエンコード／デコードを日本語対応で。", kw:"べーす64 エンコード デコード URL 変換" },
+  { id:"lottery", cat:"その他", name:"抽選・シャッフル", desc:"リストからランダムに1つ選ぶ、順番をシャッフルする。", kw:"ちゅうせん くじ ランダム シャッフル 順番決め ルーレット" }
+];
+var CATS = ["すべて"].concat(TOOLS.map(function(t){ return t.cat; }).filter(function(c,i,a){ return a.indexOf(c)===i; }));
+
+/* ================= home grid ================= */
+var activeCat = "すべて";
+function renderChips(){
+  $("#chips").innerHTML = CATS.map(function(c){
+    return '<button type="button" class="chip" data-cat="'+esc(c)+'" aria-pressed="'+(c===activeCat)+'">'+esc(c)+'</button>';
+  }).join("");
+  $$("#chips .chip").forEach(function(ch){
+    ch.addEventListener("click", function(){ activeCat = ch.dataset.cat; renderChips(); renderGrid(); });
+  });
+}
+function renderGrid(){
+  var q = $("#search").value.trim().toLowerCase();
+  var list = TOOLS.filter(function(t){
+    var okCat = activeCat === "すべて" || t.cat === activeCat;
+    var hay = (t.name + " " + t.desc + " " + t.cat + " " + t.kw).toLowerCase();
+    return okCat && (!q || hay.indexOf(q) !== -1);
+  });
+  $("#grid").innerHTML = list.map(function(t){
+    return '<button type="button" class="card" data-tool="'+t.id+'">'
+      + '<span class="icon">'+ICONS[t.id]+'</span>'
+      + '<span class="cat">'+esc(t.cat)+'</span>'
+      + '<h2>'+esc(t.name)+'</h2><p>'+esc(t.desc)+'</p></button>';
+  }).join("");
+  $("#empty").style.display = list.length ? "none" : "block";
+  $$("#grid .card").forEach(function(card){
+    card.addEventListener("click", function(){ openTool(card.dataset.tool); });
+  });
+}
+$("#search").addEventListener("input", renderGrid);
+$("#clearFilter").addEventListener("click", function(){
+  $("#search").value = ""; activeCat = "すべて"; renderChips(); renderGrid();
+});
+
+/* ================= navigation ================= */
+var currentTool = null;
+function openTool(id){
+  var t = null;
+  TOOLS.forEach(function(x){ if(x.id === id) t = x; });
+  if(!t) return;
+  currentTool = id;
+  $("#home").style.display = "none";
+  $("#toolView").classList.add("open");
+  $("#toolIcon").innerHTML = ICONS[id];
+  $("#toolTitle").textContent = t.name;
+  $("#toolDesc").textContent = t.desc;
+  $("#toolBody").innerHTML = "";
+  BUILDERS[id]($("#toolBody"));
+  if(location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
+  window.scrollTo(0, 0);
+}
+function goHome(){
+  currentTool = null;
+  $("#toolView").classList.remove("open");
+  $("#home").style.display = "";
+  history.replaceState(null, "", location.pathname + location.search);
+  window.scrollTo(0, 0);
+}
+$("#backBtn").addEventListener("click", goHome);
+window.addEventListener("hashchange", function(){
+  var id = location.hash.replace("#", "");
+  if(id && id !== currentTool) openTool(id);
+  if(!id && currentTool) goHome();
+});
+
+/* ================= builders ================= */
+var BUILDERS = {};
+
+/* ---- 1. counter ---- */
+BUILDERS.counter = function(root){
+  root.innerHTML =
+    '<div class="panel">'
+    + '<label class="f" for="ct-text">文章を入力（または貼り付け）</label>'
+    + '<textarea id="ct-text" rows="9" placeholder="ここに文章を入力すると、下の数字がリアルタイムで変わります。"></textarea>'
+    + '<div class="stats">'
+    +   stat("ct-all","文字数（空白・改行含む）") + stat("ct-nospace","文字数（空白・改行除く）")
+    +   stat("ct-lines","行数") + stat("ct-words","単語数（空白区切り）")
+    +   stat("ct-bytes","バイト数（UTF-8）") + stat("ct-read","読了の目安")
+    + '</div>'
+    + '<div class="btnrow">'
+    +   '<button type="button" class="btn" id="ct-trim-space">空白をすべて削除</button>'
+    +   '<button type="button" class="btn" id="ct-trim-line">改行をすべて削除</button>'
+    +   '<button type="button" class="btn" id="ct-copy">文章をコピー</button>'
+    +   '<button type="button" class="btn" id="ct-clear">クリア</button>'
+    + '</div>'
+    + '<p class="note">読了の目安は、1分あたり500文字で読んだ場合の計算です。レポートの文字数制限チェックにも使えます。</p>'
+    + '</div>';
+  function stat(id, k){ return '<div class="stat"><div class="v" id="'+id+'">0</div><div class="k">'+k+'</div></div>'; }
+  var ta = $("#ct-text", root);
+  function update(){
+    var s = ta.value;
+    var chars = Array.from(s).length;
+    var noSpace = Array.from(s.replace(/[\s　]/g, "")).length;
+    var lines = s === "" ? 0 : s.split(/\n/).length;
+    var words = s.trim() === "" ? 0 : s.trim().split(/[\s　]+/).length;
+    var bytes = new TextEncoder().encode(s).length;
+    var mins = noSpace / 500;
+    $("#ct-all", root).textContent = fmt(chars);
+    $("#ct-nospace", root).textContent = fmt(noSpace);
+    $("#ct-lines", root).textContent = fmt(lines);
+    $("#ct-words", root).textContent = fmt(words);
+    $("#ct-bytes", root).textContent = fmt(bytes);
+    $("#ct-read", root).textContent = noSpace === 0 ? "0分" : (mins < 1 ? "約" + Math.max(1, Math.round(mins*60)) + "秒" : "約" + (Math.round(mins*10)/10) + "分");
+  }
+  ta.addEventListener("input", update);
+  $("#ct-trim-space", root).addEventListener("click", function(){ ta.value = ta.value.replace(/[\s　]/g, ""); update(); toast("空白を削除しました"); });
+  $("#ct-trim-line", root).addEventListener("click", function(){ ta.value = ta.value.replace(/\n+/g, ""); update(); toast("改行を削除しました"); });
+  $("#ct-copy", root).addEventListener("click", function(){ copyText(ta.value, "文章を"); });
+  $("#ct-clear", root).addEventListener("click", function(){ ta.value = ""; update(); ta.focus(); });
+  update();
+};
+
+/* ---- 2. password ---- */
+BUILDERS.password = function(root){
+  root.innerHTML =
+    '<div class="panel">'
+    + '<div class="pw-out" id="pw-out" aria-live="polite"></div>'
+    + '<div class="meter"><i id="pw-meter"></i></div>'
+    + '<p class="note" id="pw-strength"></p>'
+    + '<div style="margin-top:18px"><label class="f" for="pw-len">長さ：<span class="mono" id="pw-len-v">16</span> 文字</label>'
+    + '<input type="range" id="pw-len" min="6" max="64" value="16"></div>'
+    + '<div class="checks">'
+    +   '<label><input type="checkbox" id="pw-upper" checked> 英大文字 A-Z</label>'
+    +   '<label><input type="checkbox" id="pw-lower" checked> 英小文字 a-z</label>'
+    +   '<label><input type="checkbox" id="pw-digit" checked> 数字 0-9</label>'
+    +   '<label><input type="checkbox" id="pw-symbol" checked> 記号 !@#$ など</label>'
+    +   '<label><input type="checkbox" id="pw-ambig"> 紛らわしい文字（l, 1, O, 0）を除く</label>'
+    + '</div>'
+    + '<div class="btnrow">'
+    +   '<button type="button" class="btn primary" id="pw-gen">新しく生成</button>'
+    +   '<button type="button" class="btn" id="pw-copy">コピー</button>'
+    + '</div>'
+    + '<p class="note">生成はこのブラウザの中だけで行われ、どこにも送信されません。サービスごとに違うパスワードを使うのが安全です。</p>'
+    + '</div>';
+  var SETS = { upper:"ABCDEFGHIJKLMNOPQRSTUVWXYZ", lower:"abcdefghijklmnopqrstuvwxyz", digit:"0123456789", symbol:"!@#$%^&*()-_=+[]{}<>?" };
+  function randInt(max){
+    var buf = new Uint32Array(1), limit = Math.floor(4294967296 / max) * max, x;
+    do { crypto.getRandomValues(buf); x = buf[0]; } while(x >= limit);
+    return x % max;
+  }
+  function generate(){
+    var len = Number($("#pw-len", root).value);
+    $("#pw-len-v", root).textContent = len;
+    var keys = ["upper","lower","digit","symbol"].filter(function(k){ return $("#pw-"+k, root).checked; });
+    if(!keys.length){ $("#pw-out", root).textContent = "文字の種類を1つ以上選んでください"; $("#pw-meter", root).style.width = "0"; $("#pw-strength", root).textContent = ""; return; }
+    var ambig = $("#pw-ambig", root).checked;
+    var pools = keys.map(function(k){
+      var s = SETS[k];
+      if(ambig) s = s.replace(/[l1IO0]/g, "");
+      return s;
+    });
+    var all = pools.join("");
+    var chars = pools.map(function(p){ return p[randInt(p.length)]; });
+    while(chars.length < len) chars.push(all[randInt(all.length)]);
+    chars = chars.slice(0, len);
+    for(var i = chars.length - 1; i > 0; i--){
+      var j = randInt(i + 1), tmp = chars[i]; chars[i] = chars[j]; chars[j] = tmp;
+    }
+    $("#pw-out", root).textContent = chars.join("");
+    var bits = Math.round(len * Math.log2(all.length));
+    var pct = Math.min(100, bits / 128 * 100);
+    var label = bits < 40 ? "弱い" : bits < 60 ? "ふつう" : bits < 80 ? "強い" : "とても強い";
+    var meter = $("#pw-meter", root);
+    meter.style.width = pct + "%";
+    meter.style.background = bits < 40 ? "var(--danger)" : bits < 60 ? "var(--orange)" : "var(--accent)";
+    $("#pw-strength", root).textContent = "強さ：" + label + "（推定エントロピー約 " + bits + " ビット）";
+  }
+  ["pw-len","pw-upper","pw-lower","pw-digit","pw-symbol","pw-ambig"].forEach(function(id){
+    $("#"+id, root).addEventListener("input", generate);
+    $("#"+id, root).addEventListener("change", generate);
+  });
+  $("#pw-gen", root).addEventListener("click", generate);
+  $("#pw-copy", root).addEventListener("click", function(){ copyText($("#pw-out", root).textContent, "パスワードを"); });
+  generate();
+};
+
+/* ---- 3. pomodoro ---- */
+var pomo = { timer:null, remain:25*60, total:25*60, phase:"focus", running:false, cycles:0, focusMin:25, breakMin:5, root:null };
+BUILDERS.pomodoro = function(root){
+  pomo.root = root;
+  var CIRC = 2 * Math.PI * 100;
+  root.innerHTML =
+    '<div class="panel"><div class="timer-wrap">'
+    + '<div class="ring" id="pm-ring"><svg width="230" height="230" viewBox="0 0 230 230">'
+    +   '<circle class="track" cx="115" cy="115" r="100"/>'
+    +   '<circle class="prog" id="pm-prog" cx="115" cy="115" r="100" stroke-dasharray="'+CIRC+'" stroke-dashoffset="0"/>'
+    + '</svg><div class="center"><div class="phase" id="pm-phase">集中タイム</div>'
+    + '<div class="time" id="pm-time">25:00</div>'
+    + '<div class="note" id="pm-cycles" style="margin:0">完了した集中：0回</div></div></div>'
+    + '<div class="btnrow" style="width:100%;max-width:460px">'
+    +   '<button type="button" class="btn primary" id="pm-toggle">スタート</button>'
+    +   '<button type="button" class="btn" id="pm-reset">リセット</button>'
+    + '</div>'
+    + '<div class="presets">'
+    +   '<button type="button" class="btn small" data-p="25,5">25分 + 休憩5分</button>'
+    +   '<button type="button" class="btn small" data-p="50,10">50分 + 休憩10分</button>'
+    +   '<button type="button" class="btn small" data-p="15,3">15分 + 休憩3分</button>'
+    + '</div>'
+    + '</div>'
+    + '<div class="row" style="margin-top:18px">'
+    +   '<div><label class="f" for="pm-focus">集中（分）</label><input type="number" id="pm-focus" min="1" max="180" value="25"></div>'
+    +   '<div><label class="f" for="pm-break">休憩（分）</label><input type="number" id="pm-break" min="1" max="60" value="5"></div>'
+    +   '<div><label class="f">&nbsp;</label><button type="button" class="btn" id="pm-apply" style="width:100%">この設定で開始</button></div>'
+    + '</div>'
+    + '<p class="note">集中が終わると音で知らせて、自動で休憩に入ります。休憩が終わると次の集中が始まります。</p>'
+    + '</div>';
+  function draw(){
+    if(!document.body.contains(root)) return;
+    var m = Math.floor(pomo.remain / 60), s = pomo.remain % 60;
+    $("#pm-time", root).textContent = pad(m) + ":" + pad(s);
+    $("#pm-phase", root).textContent = pomo.phase === "focus" ? "集中タイム" : "休憩タイム";
+    $("#pm-ring", root).classList.toggle("break", pomo.phase === "break");
+    $("#pm-cycles", root).textContent = "完了した集中：" + pomo.cycles + "回";
+    $("#pm-prog", root).style.strokeDashoffset = CIRC * (1 - pomo.remain / pomo.total);
+    $("#pm-toggle", root).textContent = pomo.running ? "一時停止" : (pomo.remain < pomo.total ? "再開" : "スタート");
+  }
+  function beep(){
+    try{
+      var ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
+      if(ctx.state === "suspended") ctx.resume();
+      [0, 0.25, 0.5].forEach(function(off){
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 880; o.type = "sine";
+        g.gain.setValueAtTime(0.0001, ctx.currentTime + off);
+        g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + off + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + off + 0.22);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime + off); o.stop(ctx.currentTime + off + 0.25);
+      });
+    }catch(e){}
+  }
+  function tick(){
+    pomo.remain--;
+    if(pomo.remain <= 0){
+      beep();
+      if(pomo.phase === "focus"){
+        pomo.cycles++; pomo.phase = "break"; pomo.total = pomo.remain = pomo.breakMin * 60;
+        toast("集中おつかれさま。休憩タイムです");
+      } else {
+        pomo.phase = "focus"; pomo.total = pomo.remain = pomo.focusMin * 60;
+        toast("休憩おわり。次の集中をはじめましょう");
+      }
+    }
+    draw();
+  }
+  function setRunning(on){
+    pomo.running = on;
+    clearInterval(pomo.timer);
+    if(on) pomo.timer = setInterval(tick, 1000);
+    draw();
+  }
+  function reset(focus, brk){
+    pomo.focusMin = focus; pomo.breakMin = brk;
+    pomo.phase = "focus"; pomo.total = pomo.remain = focus * 60;
+    $("#pm-focus", root).value = focus; $("#pm-break", root).value = brk;
+    draw();
+  }
+  $("#pm-toggle", root).addEventListener("click", function(){ beep.ctx && beep.ctx.resume(); setRunning(!pomo.running); });
+  $("#pm-reset", root).addEventListener("click", function(){ setRunning(false); pomo.cycles = 0; reset(pomo.focusMin, pomo.breakMin); });
+  $$(".presets .btn", root).forEach(function(b){
+    b.addEventListener("click", function(){
+      var p = b.dataset.p.split(",").map(Number);
+      setRunning(false); reset(p[0], p[1]); setRunning(true);
+    });
+  });
+  $("#pm-apply", root).addEventListener("click", function(){
+    var f = Math.max(1, Math.min(180, Number($("#pm-focus", root).value) || 25));
+    var b = Math.max(1, Math.min(60, Number($("#pm-break", root).value) || 5));
+    setRunning(false); reset(f, b); setRunning(true);
+  });
+  draw();
+};
+
+/* ---- 4. stopwatch ---- */
+var sw = { timer:null, startAt:0, elapsed:0, running:false, laps:[], lastLap:0 };
+BUILDERS.stopwatch = function(root){
+  root.innerHTML =
+    '<div class="panel">'
+    + '<div class="sw-time" id="sw-time">00:00.00</div>'
+    + '<div class="btnrow">'
+    +   '<button type="button" class="btn primary" id="sw-toggle">スタート</button>'
+    +   '<button type="button" class="btn" id="sw-lap">ラップ</button>'
+    +   '<button type="button" class="btn" id="sw-reset">リセット</button>'
+    + '</div>'
+    + '<ul class="laps" id="sw-laps"></ul>'
+    + '<p class="note" id="sw-note">ラップを押すと、その区間のタイム（スプリット）と合計タイムを記録します。いちばん速い区間は緑色で表示されます。</p>'
+    + '</div>';
+  function fmtTime(ms){
+    var cs = Math.floor(ms / 10) % 100, s = Math.floor(ms / 1000) % 60, m = Math.floor(ms / 60000);
+    return pad(m) + ":" + pad(s) + "." + pad(cs);
+  }
+  function now(){ return sw.elapsed + (sw.running ? performance.now() - sw.startAt : 0); }
+  function draw(){
+    if(!document.body.contains(root)) return;
+    $("#sw-time", root).textContent = fmtTime(now());
+    $("#sw-toggle", root).textContent = sw.running ? "ストップ" : (now() > 0 ? "再開" : "スタート");
+    var best = sw.laps.length > 1 ? Math.min.apply(null, sw.laps.map(function(l){ return l.split; })) : -1;
+    $("#sw-laps", root).innerHTML = sw.laps.map(function(l, i){
+      return '<li><span>ラップ ' + (i+1) + '</span><span class="' + (l.split === best ? "best" : "") + '">区間 ' + fmtTime(l.split) + '</span><span>合計 ' + fmtTime(l.total) + '</span></li>';
+    }).join("");
+  }
+  $("#sw-toggle", root).addEventListener("click", function(){
+    if(sw.running){
+      sw.elapsed = now(); sw.running = false; clearInterval(sw.timer);
+    } else {
+      sw.startAt = performance.now(); sw.running = true;
+      clearInterval(sw.timer); sw.timer = setInterval(draw, 31);
+    }
+    draw();
+  });
+  $("#sw-lap", root).addEventListener("click", function(){
+    var t = now();
+    if(t === 0) return;
+    sw.laps.push({ total:t, split:t - sw.lastLap });
+    sw.lastLap = t;
+    draw();
+  });
+  $("#sw-reset", root).addEventListener("click", function(){
+    sw.running = false; sw.elapsed = 0; sw.laps = []; sw.lastLap = 0;
+    clearInterval(sw.timer); draw();
+  });
+  draw();
+};
+
+/* ---- 5. pace ---- */
+BUILDERS.pace = function(root){
+  root.innerHTML =
+    '<div class="panel">'
+    + '<div class="row">'
+    +   '<div><label class="f" for="pc-dist">距離（km）</label><input type="number" id="pc-dist" min="0" step="0.1" value="10"></div>'
+    +   '<div class="narrow"><label class="f" for="pc-h">時間</label><input type="number" id="pc-h" min="0" value="0"></div>'
+    +   '<div class="narrow"><label class="f" for="pc-m">分</label><input type="number" id="pc-m" min="0" max="59" value="50"></div>'
+    +   '<div class="narrow"><label class="f" for="pc-s">秒</label><input type="number" id="pc-s" min="0" max="59" value="0"></div>'
+    + '</div>'
+    + '<div class="presets" style="justify-content:flex-start">'
+    +   '<button type="button" class="btn small" data-d="5">5km</button>'
+    +   '<button type="button" class="btn small" data-d="10">10km</button>'
+    +   '<button type="button" class="btn small" data-d="21.0975">ハーフ</button>'
+    +   '<button type="button" class="btn small" data-d="42.195">フルマラソン</button>'
+    + '</div>'
+    + '<div class="stats">'
+    +   '<div class="stat"><div class="v" id="pc-pace">-</div><div class="k">ペース（1kmあたり）</div></div>'
+    +   '<div class="stat"><div class="v" id="pc-speed">-</div><div class="k">平均速度（km/h）</div></div>'
+    +   '<div class="stat"><div class="v" id="pc-400">-</div><div class="k">400mあたり</div></div>'
+    + '</div>'
+    + '<h3 style="margin-top:26px">このペースで走った場合の予測タイム</h3>'
+    + '<table><thead><tr><th>距離</th><th class="num">予測タイム</th></tr></thead><tbody id="pc-table"></tbody></table>'
+    + '<p class="note">予測は同じペースを維持できた場合の単純計算です。距離が長くなるほど、実際は少し落ちるのが普通です。</p>'
+    + '</div>';
+  function fmtDur(sec){
+    sec = Math.round(sec);
+    var h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+    return h > 0 ? h + ":" + pad(m) + ":" + pad(s) : m + ":" + pad(s);
+  }
+  function update(){
+    var dist = Number($("#pc-dist", root).value);
+    var sec = (Number($("#pc-h", root).value)||0)*3600 + (Number($("#pc-m", root).value)||0)*60 + (Number($("#pc-s", root).value)||0);
+    if(!(dist > 0) || !(sec > 0)){
+      $("#pc-pace", root).textContent = "-"; $("#pc-speed", root).textContent = "-"; $("#pc-400", root).textContent = "-";
+      $("#pc-table", root).innerHTML = ""; return;
+    }
+    var pace = sec / dist;
+    $("#pc-pace", root).textContent = fmtDur(pace) + "/km";
+    $("#pc-speed", root).textContent = (dist / (sec/3600)).toFixed(2);
+    $("#pc-400", root).textContent = fmtDur(pace * 0.4);
+    var races = [["3km",3],["5km",5],["10km",10],["ハーフマラソン",21.0975],["フルマラソン",42.195]];
+    $("#pc-table", root).innerHTML = races.map(function(r){
+      return '<tr><td>'+r[0]+'</td><td class="num">'+fmtDur(pace*r[1])+'</td></tr>';
+    }).join("");
+  }
+  ["pc-dist","pc-h","pc-m","pc-s"].forEach(function(id){ $("#"+id, root).addEventListener("input", update); });
+  $$("[data-d]", root).forEach(function(b){
+    b.addEventListener("click", function(){ $("#pc-dist", root).value = b.dataset.d; update(); });
+  });
+  update();
+};
+
+/* ---- 6. money ---- */
+BUILDERS.money = function(root){
+  root.innerHTML =
+    '<div class="cols">'
+    + '<div class="panel" style="margin-top:18px"><h3>割り勘</h3>'
+    +   '<label class="f" for="mn-total">合計金額（円）</label><input type="number" id="mn-total" min="0" value="12000">'
+    +   '<div class="row" style="margin-top:14px">'
+    +     '<div><label class="f" for="mn-people">人数</label><input type="number" id="mn-people" min="1" value="4"></div>'
+    +     '<div><label class="f" for="mn-round">1人分を切り上げる単位</label>'
+    +     '<select id="mn-round"><option value="1">1円</option><option value="10">10円</option><option value="100" selected>100円</option><option value="500">500円</option><option value="1000">1000円</option></select></div>'
+    +   '</div>'
+    +   '<div class="stats"><div class="stat"><div class="v" id="mn-each">-</div><div class="k">1人あたり</div></div>'
+    +   '<div class="stat"><div class="v" id="mn-diff">-</div><div class="k">集まる金額との差</div></div></div>'
+    +   '<p class="note" id="mn-note"></p>'
+    + '</div>'
+    + '<div class="panel" style="margin-top:18px"><h3>消費税・割引</h3>'
+    +   '<label class="f" for="tx-price">価格（円）</label><input type="number" id="tx-price" min="0" value="1000">'
+    +   '<div class="row" style="margin-top:14px">'
+    +     '<div><label class="f" for="tx-rate">税率</label><select id="tx-rate"><option value="10" selected>10%（標準）</option><option value="8">8%（軽減）</option></select></div>'
+    +     '<div><label class="f" for="tx-off">割引率（%）</label><input type="number" id="tx-off" min="0" max="100" value="0"></div>'
+    +   '</div>'
+    +   '<div class="checks"><label><input type="checkbox" id="tx-included"> 入力した価格は税込</label></div>'
+    +   '<div class="stats"><div class="stat"><div class="v" id="tx-final">-</div><div class="k">支払う金額（税込）</div></div>'
+    +   '<div class="stat"><div class="v" id="tx-base">-</div><div class="k">税抜価格</div></div>'
+    +   '<div class="stat"><div class="v" id="tx-tax">-</div><div class="k">消費税額</div></div></div>'
+    +   '<p class="note">割引は税抜価格に対して適用して計算しています。お店によって順序が違う場合があります。</p>'
+    + '</div></div>';
+  function warikan(){
+    var total = Number($("#mn-total", root).value) || 0;
+    var people = Math.max(1, Math.floor(Number($("#mn-people", root).value) || 1));
+    var unit = Number($("#mn-round", root).value);
+    var each = Math.ceil((total / people) / unit) * unit;
+    var collected = each * people;
+    $("#mn-each", root).textContent = fmt(each) + "円";
+    $("#mn-diff", root).textContent = (collected - total >= 0 ? "+" : "") + fmt(collected - total) + "円";
+    $("#mn-note", root).textContent = collected === total
+      ? "ちょうど割り切れます。"
+      : "全員から集めると " + fmt(collected) + "円になり、" + fmt(collected - total) + "円余ります。余りは幹事の負担を減らすか、次の会に回すのがおすすめです。";
+  }
+  function tax(){
+    var price = Number($("#tx-price", root).value) || 0;
+    var rate = Number($("#tx-rate", root).value) / 100;
+    var off = Math.min(100, Math.max(0, Number($("#tx-off", root).value) || 0)) / 100;
+    var base = $("#tx-included", root).checked ? price / (1 + rate) : price;
+    var discounted = base * (1 - off);
+    var final = Math.floor(discounted * (1 + rate));
+    $("#tx-final", root).textContent = fmt(final) + "円";
+    $("#tx-base", root).textContent = fmt(Math.round(discounted)) + "円";
+    $("#tx-tax", root).textContent = fmt(final - Math.round(discounted)) + "円";
+  }
+  ["mn-total","mn-people","mn-round"].forEach(function(id){
+    $("#"+id, root).addEventListener("input", warikan); $("#"+id, root).addEventListener("change", warikan);
+  });
+  ["tx-price","tx-rate","tx-off","tx-included"].forEach(function(id){
+    $("#"+id, root).addEventListener("input", tax); $("#"+id, root).addEventListener("change", tax);
+  });
+  warikan(); tax();
+};
+
+/* ---- 7. unit ---- */
+var UNITS = {
+  "長さ": { base:"m", list:[["mm（ミリメートル）",0.001],["cm（センチメートル）",0.01],["m（メートル）",1],["km（キロメートル）",1000],["インチ",0.0254],["フィート",0.3048],["マイル",1609.344]] },
+  "重さ": { base:"kg", list:[["g（グラム）",0.001],["kg（キログラム）",1],["t（トン）",1000],["ポンド (lb)",0.45359237],["オンス (oz)",0.028349523125]] },
+  "温度": { temp:true, list:[["℃（摂氏）","c"],["℉（華氏）","f"],["K（ケルビン）","k"]] },
+  "データ量": { base:"B", list:[["B（バイト）",1],["KB",1024],["MB",1048576],["GB",1073741824],["TB",1099511627776]] },
+  "速さ": { base:"m/s", list:[["m/s（メートル毎秒）",1],["km/h（キロ毎時）",1000/3600],["mph（マイル毎時）",0.44704]] }
+};
+BUILDERS.unit = function(root){
+  root.innerHTML =
+    '<div class="panel">'
+    + '<label class="f" for="un-cat">種類</label>'
+    + '<select id="un-cat">' + Object.keys(UNITS).map(function(c){ return '<option>'+c+'</option>'; }).join("") + '</select>'
+    + '<div class="row" style="margin-top:16px;align-items:end">'
+    +   '<div><label class="f" for="un-val">値</label><input type="number" id="un-val" value="1" step="any"></div>'
+    +   '<div><label class="f" for="un-from">変換元</label><select id="un-from"></select></div>'
+    +   '<div style="flex:0 0 auto;min-width:0"><button type="button" class="btn" id="un-swap" aria-label="変換元と変換先を入れ替える">⇄</button></div>'
+    +   '<div><label class="f" for="un-to">変換先</label><select id="un-to"></select></div>'
+    + '</div>'
+    + '<div style="margin-top:22px"><div class="result-big" id="un-result">-</div><p class="note" id="un-formula"></p></div>'
+    + '<div class="btnrow"><button type="button" class="btn" id="un-copy">結果をコピー</button></div>'
+    + '<p class="note">データ量は 1KB = 1024B で計算しています（OSや機器の表示と一致する方式です）。</p>'
+    + '</div>';
+  function fillUnits(){
+    var cat = UNITS[$("#un-cat", root).value];
+    var opts = cat.list.map(function(u, i){ return '<option value="'+i+'">'+esc(u[0])+'</option>'; }).join("");
+    $("#un-from", root).innerHTML = opts;
+    $("#un-to", root).innerHTML = opts;
+    $("#un-from", root).value = "0";
+    $("#un-to", root).value = String(Math.min(2, cat.list.length - 1));
+    update();
+  }
+  function toBase(v, unit, cat){
+    if(cat.temp){
+      if(unit[1] === "c") return v;
+      if(unit[1] === "f") return (v - 32) * 5 / 9;
+      return v - 273.15;
+    }
+    return v * unit[1];
+  }
+  function fromBase(v, unit, cat){
+    if(cat.temp){
+      if(unit[1] === "c") return v;
+      if(unit[1] === "f") return v * 9 / 5 + 32;
+      return v + 273.15;
+    }
+    return v / unit[1];
+  }
+  function trimNum(n){
+    if(!isFinite(n)) return "-";
+    if(n !== 0 && (Math.abs(n) >= 1e12 || Math.abs(n) < 1e-6)) return n.toExponential(6);
+    return String(Math.round(n * 1e8) / 1e8);
+  }
+  function update(){
+    var cat = UNITS[$("#un-cat", root).value];
+    var from = cat.list[Number($("#un-from", root).value)];
+    var to = cat.list[Number($("#un-to", root).value)];
+    var v = Number($("#un-val", root).value);
+    if($("#un-val", root).value === "" || isNaN(v)){ $("#un-result", root).textContent = "-"; $("#un-formula", root).textContent = ""; return; }
+    var out = fromBase(toBase(v, from, cat), to, cat);
+    $("#un-result", root).textContent = trimNum(out) + " " + to[0].split("（")[0];
+    $("#un-formula", root).textContent = trimNum(v) + " " + from[0] + " = " + trimNum(out) + " " + to[0];
+  }
+  $("#un-cat", root).addEventListener("change", fillUnits);
+  ["un-val","un-from","un-to"].forEach(function(id){
+    $("#"+id, root).addEventListener("input", update); $("#"+id, root).addEventListener("change", update);
+  });
+  $("#un-swap", root).addEventListener("click", function(){
+    var a = $("#un-from", root).value;
+    $("#un-from", root).value = $("#un-to", root).value;
+    $("#un-to", root).value = a;
+    update();
+  });
+  $("#un-copy", root).addEventListener("click", function(){ copyText($("#un-formula", root).textContent); });
+  fillUnits();
+};
+
+/* ---- 8. date ---- */
+BUILDERS.date = function(root){
+  var today = new Date();
+  var iso = function(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); };
+  root.innerHTML =
+    '<div class="panel"><h3>目標日まであと何日？</h3>'
+    + '<div class="row"><div><label class="f" for="dt-target">目標日（試験日・イベント日など）</label><input type="date" id="dt-target"></div></div>'
+    + '<div class="stats"><div class="stat"><div class="v" id="dt-left">-</div><div class="k">今日からの日数</div></div>'
+    + '<div class="stat"><div class="v" id="dt-weeks">-</div><div class="k">週に換算</div></div></div>'
+    + '<p class="note" id="dt-left-note">日付を選ぶと、今日から数えた残り日数を表示します。</p></div>'
+
+    + '<div class="panel"><h3>2つの日付の間隔</h3>'
+    + '<div class="row"><div><label class="f" for="dt-a">開始日</label><input type="date" id="dt-a" value="'+iso(today)+'"></div>'
+    + '<div><label class="f" for="dt-b">終了日</label><input type="date" id="dt-b"></div></div>'
+    + '<div class="stats"><div class="stat"><div class="v" id="dt-diff">-</div><div class="k">日数（終了日 − 開始日）</div></div>'
+    + '<div class="stat"><div class="v" id="dt-diff-incl">-</div><div class="k">両端を含む日数</div></div></div></div>'
+
+    + '<div class="panel"><h3>○日後・○日前の日付</h3>'
+    + '<div class="row"><div><label class="f" for="dt-base">基準日</label><input type="date" id="dt-base" value="'+iso(today)+'"></div>'
+    + '<div><label class="f" for="dt-days">日数（マイナスで過去へ）</label><input type="number" id="dt-days" value="30"></div></div>'
+    + '<div style="margin-top:18px"><div class="result-big" id="dt-result">-</div></div></div>';
+  function parse(v){
+    if(!v) return null;
+    var p = v.split("-").map(Number);
+    return Date.UTC(p[0], p[1]-1, p[2]);
+  }
+  var DAY = 86400000, WEEK = ["日","月","火","水","木","金","土"];
+  function jpDate(ms){
+    var d = new Date(ms);
+    return d.getUTCFullYear() + "年" + (d.getUTCMonth()+1) + "月" + d.getUTCDate() + "日（" + WEEK[d.getUTCDay()] + "）";
+  }
+  function update(){
+    var t = parse($("#dt-target", root).value);
+    var todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+    if(t !== null){
+      var left = Math.round((t - todayUtc) / DAY);
+      $("#dt-left", root).textContent = left === 0 ? "今日！" : "あと " + fmt(Math.abs(left)) + "日" + (left < 0 ? "前" : "");
+      $("#dt-weeks", root).textContent = "約" + (Math.round(Math.abs(left)/7*10)/10) + "週間";
+      $("#dt-left-note", root).textContent = jpDate(t) + (left > 0 ? " まで、あと" + fmt(left) + "日です。" : left === 0 ? " は今日です。" : " から " + fmt(-left) + "日過ぎています。");
+    }
+    var a = parse($("#dt-a", root).value), b = parse($("#dt-b", root).value);
+    if(a !== null && b !== null){
+      var diff = Math.round((b - a) / DAY);
+      $("#dt-diff", root).textContent = fmt(diff) + "日";
+      $("#dt-diff-incl", root).textContent = fmt(Math.abs(diff) + 1) + "日";
+    } else {
+      $("#dt-diff", root).textContent = "-"; $("#dt-diff-incl", root).textContent = "-";
+    }
+    var base = parse($("#dt-base", root).value);
+    var days = Number($("#dt-days", root).value) || 0;
+    $("#dt-result", root).textContent = base === null ? "-" : jpDate(base + days * DAY);
+  }
+  ["dt-target","dt-a","dt-b","dt-base","dt-days"].forEach(function(id){
+    $("#"+id, root).addEventListener("input", update); $("#"+id, root).addEventListener("change", update);
+  });
+  update();
+};
+
+/* ---- 9. color ---- */
+BUILDERS.color = function(root){
+  root.innerHTML =
+    '<div class="panel">'
+    + '<div class="row">'
+    +   '<div class="narrow"><label class="f" for="cl-picker">色を選ぶ</label><input type="color" id="cl-picker" value="#0d7a4e"></div>'
+    +   '<div><label class="f" for="cl-hex">HEX（例：#0d7a4e）</label><input type="text" id="cl-hex" value="#0d7a4e" spellcheck="false"></div>'
+    + '</div>'
+    + '<div class="color-preview" id="cl-preview" style="margin-top:16px"><span id="cl-preview-label"></span></div>'
+    + '<table><tbody id="cl-table"></tbody></table>'
+    + '<h3 style="margin-top:26px">濃淡パレット（クリックでHEXをコピー）</h3>'
+    + '<div class="swatches" id="cl-swatches"></div>'
+    + '<p class="note" id="cl-contrast"></p>'
+    + '</div>';
+  function hexToRgb(hex){
+    var m = hex.trim().replace(/^#/, "");
+    if(/^[0-9a-fA-F]{3}$/.test(m)) m = m.split("").map(function(c){ return c + c; }).join("");
+    if(!/^[0-9a-fA-F]{6}$/.test(m)) return null;
+    return [parseInt(m.slice(0,2),16), parseInt(m.slice(2,4),16), parseInt(m.slice(4,6),16)];
+  }
+  function rgbToHex(r,g,b){
+    return "#" + [r,g,b].map(function(v){ return pad(Math.round(Math.max(0,Math.min(255,v))).toString(16)); }).join("");
+  }
+  function rgbToHsl(r,g,b){
+    r/=255; g/=255; b/=255;
+    var max = Math.max(r,g,b), min = Math.min(r,g,b), h = 0, s = 0, l = (max+min)/2;
+    if(max !== min){
+      var d = max - min;
+      s = l > 0.5 ? d/(2-max-min) : d/(max+min);
+      if(max === r) h = (g-b)/d + (g < b ? 6 : 0);
+      else if(max === g) h = (b-r)/d + 2;
+      else h = (r-g)/d + 4;
+      h *= 60;
+    }
+    return [Math.round(h), Math.round(s*100), Math.round(l*100)];
+  }
+  function hslToRgb(h,s,l){
+    s/=100; l/=100;
+    var c = (1 - Math.abs(2*l-1)) * s, x = c * (1 - Math.abs((h/60)%2 - 1)), m = l - c/2, rgb;
+    if(h < 60) rgb = [c,x,0]; else if(h < 120) rgb = [x,c,0]; else if(h < 180) rgb = [0,c,x];
+    else if(h < 240) rgb = [0,x,c]; else if(h < 300) rgb = [x,0,c]; else rgb = [c,0,x];
+    return rgb.map(function(v){ return (v+m)*255; });
+  }
+  function luminance(r,g,b){
+    var f = function(v){ v/=255; return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); };
+    return 0.2126*f(r) + 0.7152*f(g) + 0.0722*f(b);
+  }
+  function update(fromPicker){
+    var hex = fromPicker ? $("#cl-picker", root).value : $("#cl-hex", root).value;
+    var rgb = hexToRgb(hex);
+    if(!rgb){ $("#cl-contrast", root).textContent = "HEXの形式が正しくありません（例：#0d7a4e）。"; return; }
+    var norm = rgbToHex(rgb[0], rgb[1], rgb[2]);
+    if(fromPicker) $("#cl-hex", root).value = norm; else $("#cl-picker", root).value = norm;
+    var hsl = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+    var rows = [
+      ["HEX", norm],
+      ["RGB", "rgb(" + rgb.join(", ") + ")"],
+      ["HSL", "hsl(" + hsl[0] + ", " + hsl[1] + "%, " + hsl[2] + "%)"]
+    ];
+    $("#cl-table", root).innerHTML = rows.map(function(r){
+      return '<tr><th style="width:90px">'+r[0]+'</th><td class="mono">'+esc(r[1])+'</td>'
+        + '<td style="text-align:right"><button type="button" class="btn small" data-copy="'+esc(r[1])+'">コピー</button></td></tr>';
+    }).join("");
+    $$("[data-copy]", root).forEach(function(b){
+      b.addEventListener("click", function(){ copyText(b.dataset.copy); });
+    });
+    var lum = luminance(rgb[0], rgb[1], rgb[2]);
+    var onWhite = (1.05) / (lum + 0.05), onBlack = (lum + 0.05) / 0.05;
+    var preview = $("#cl-preview", root);
+    preview.style.background = norm;
+    preview.style.color = onWhite >= onBlack ? "#ffffff" : "#111111";
+    $("#cl-preview-label", root).textContent = norm;
+    $("#cl-contrast", root).textContent = "この色の上に文字を置くなら、"
+      + (onWhite >= onBlack ? "白文字" : "黒文字") + "のほうが読みやすくなります（コントラスト比 白：" + onWhite.toFixed(2) + " / 黒：" + onBlack.toFixed(2) + "）。";
+    var steps = [92, 80, 66, 52, 40, 28, 16];
+    $("#cl-swatches", root).innerHTML = steps.map(function(l){
+      var c = hslToRgb(hsl[0], hsl[1], l);
+      var hx = rgbToHex(c[0], c[1], c[2]);
+      return '<button type="button" class="swatch" data-hex="'+hx+'"><i style="background:'+hx+'"></i><span>'+hx+'</span></button>';
+    }).join("");
+    $$(".swatch", root).forEach(function(swEl){
+      swEl.addEventListener("click", function(){ copyText(swEl.dataset.hex); });
+    });
+  }
+  $("#cl-picker", root).addEventListener("input", function(){ update(true); });
+  $("#cl-hex", root).addEventListener("input", function(){ update(false); });
+  update(true);
+};
+
+/* ---- 10. json ---- */
+BUILDERS.json = function(root){
+  root.innerHTML =
+    '<div class="panel">'
+    + '<label class="f" for="js-in">JSONを貼り付け</label>'
+    + '<textarea id="js-in" rows="10" spellcheck="false" placeholder="{&quot;name&quot;:&quot;example&quot;,&quot;tags&quot;:[&quot;a&quot;,&quot;b&quot;]}"></textarea>'
+    + '<div class="btnrow">'
+    +   '<button type="button" class="btn primary" id="js-format">整形する</button>'
+    +   '<button type="button" class="btn" id="js-minify">圧縮する</button>'
+    +   '<button type="button" class="btn" id="js-copy">結果をコピー</button>'
+    + '</div>'
+    + '<p class="okmsg" id="js-ok"></p><p class="error" id="js-err"></p>'
+    + '<label class="f" for="js-out" style="margin-top:8px">結果</label>'
+    + '<textarea id="js-out" rows="10" readonly spellcheck="false" placeholder="ここに結果が表示されます"></textarea>'
+    + '</div>';
+  function run(pretty){
+    var src = $("#js-in", root).value;
+    $("#js-ok", root).textContent = ""; $("#js-err", root).textContent = "";
+    if(!src.trim()){ $("#js-err", root).textContent = "JSONを入力してください。"; return; }
+    try{
+      var obj = JSON.parse(src);
+      var out = pretty ? JSON.stringify(obj, null, 2) : JSON.stringify(obj);
+      $("#js-out", root).value = out;
+      var type = Array.isArray(obj) ? "配列（要素数 " + obj.length + "）" : typeof obj === "object" && obj !== null ? "オブジェクト（キー " + Object.keys(obj).length + "個）" : typeof obj;
+      $("#js-ok", root).textContent = "正しいJSONです。トップレベルは" + type + "、" + fmt(new TextEncoder().encode(out).length) + "バイトです。";
+    }catch(e){
+      $("#js-out", root).value = "";
+      $("#js-err", root).textContent = "文法エラー：" + e.message;
+    }
+  }
+  $("#js-format", root).addEventListener("click", function(){ run(true); });
+  $("#js-minify", root).addEventListener("click", function(){ run(false); });
+  $("#js-copy", root).addEventListener("click", function(){ copyText($("#js-out", root).value, "結果を"); });
+};
+
+/* ---- 11. encode ---- */
+BUILDERS.encode = function(root){
+  root.innerHTML =
+    '<div class="panel">'
+    + '<label class="f" for="en-in">入力</label>'
+    + '<textarea id="en-in" rows="5" spellcheck="false" placeholder="変換したい文字列を入力"></textarea>'
+    + '<div class="btnrow">'
+    +   '<button type="button" class="btn primary" data-op="b64e">Base64に変換</button>'
+    +   '<button type="button" class="btn" data-op="b64d">Base64から戻す</button>'
+    +   '<button type="button" class="btn primary" data-op="urle">URLエンコード</button>'
+    +   '<button type="button" class="btn" data-op="urld">URLデコード</button>'
+    + '</div>'
+    + '<p class="error" id="en-err"></p>'
+    + '<label class="f" for="en-out" style="margin-top:8px">結果</label>'
+    + '<textarea id="en-out" rows="5" readonly spellcheck="false" placeholder="ここに結果が表示されます"></textarea>'
+    + '<div class="btnrow">'
+    +   '<button type="button" class="btn" id="en-copy">結果をコピー</button>'
+    +   '<button type="button" class="btn" id="en-swap">結果を入力に戻す</button>'
+    + '</div>'
+    + '<p class="note">Base64は暗号化ではありません。誰でも元の文字列に戻せるので、パスワードなどの秘匿には使えません。</p>'
+    + '</div>';
+  function b64encode(str){
+    var bytes = new TextEncoder().encode(str), bin = "";
+    bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  function b64decode(str){
+    var bin = atob(str.replace(/\s/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8", { fatal:true }).decode(bytes);
+  }
+  $$("[data-op]", root).forEach(function(b){
+    b.addEventListener("click", function(){
+      var src = $("#en-in", root).value;
+      $("#en-err", root).textContent = "";
+      try{
+        var out;
+        if(b.dataset.op === "b64e") out = b64encode(src);
+        else if(b.dataset.op === "b64d") out = b64decode(src);
+        else if(b.dataset.op === "urle") out = encodeURIComponent(src);
+        else out = decodeURIComponent(src);
+        $("#en-out", root).value = out;
+      }catch(e){
+        $("#en-out", root).value = "";
+        $("#en-err", root).textContent = "変換できませんでした。入力の形式を確認してください。";
+      }
+    });
+  });
+  $("#en-copy", root).addEventListener("click", function(){ copyText($("#en-out", root).value, "結果を"); });
+  $("#en-swap", root).addEventListener("click", function(){
+    $("#en-in", root).value = $("#en-out", root).value;
+    $("#en-out", root).value = "";
+  });
+};
+
+/* ---- 12. lottery ---- */
+BUILDERS.lottery = function(root){
+  root.innerHTML =
+    '<div class="panel">'
+    + '<label class="f" for="lt-list">候補を1行に1つずつ入力</label>'
+    + '<textarea id="lt-list" rows="7" placeholder="例：&#10;りんご&#10;みかん&#10;ぶどう&#10;もも"></textarea>'
+    + '<div class="checks"><label><input type="checkbox" id="lt-remove"> 当選した候補をリストから除く</label></div>'
+    + '<div class="winner" id="lt-winner" aria-live="polite"></div>'
+    + '<div class="btnrow">'
+    +   '<button type="button" class="btn warn" id="lt-pick">1つ選ぶ</button>'
+    +   '<button type="button" class="btn" id="lt-shuffle">全員の順番をシャッフル</button>'
+    + '</div>'
+    + '<ol class="shuffle-list" id="lt-order"></ol>'
+    + '<p class="note">発表の順番決め、くじ引き、今日の昼ごはん決めなどにどうぞ。</p>'
+    + '</div>';
+  function items(){
+    return $("#lt-list", root).value.split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+  }
+  function randIdx(n){
+    var buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    return buf[0] % n;
+  }
+  var spinning = false;
+  $("#lt-pick", root).addEventListener("click", function(){
+    var list = items();
+    if(!list.length){ toast("候補を入力してください"); return; }
+    if(spinning) return;
+    var winnerEl = $("#lt-winner", root);
+    var winner = list[randIdx(list.length)];
+    function finish(){
+      winnerEl.textContent = winner;
+      spinning = false;
+      if($("#lt-remove", root).checked){
+        var rest = items(), idx = rest.indexOf(winner);
+        if(idx !== -1) rest.splice(idx, 1);
+        $("#lt-list", root).value = rest.join("\n");
+      }
+    }
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches || list.length === 1){ finish(); return; }
+    spinning = true;
+    var started = Date.now();
+    var iv = setInterval(function(){
+      winnerEl.textContent = list[randIdx(list.length)];
+      if(Date.now() - started > 900){ clearInterval(iv); finish(); }
+    }, 70);
+  });
+  $("#lt-shuffle", root).addEventListener("click", function(){
+    var list = items();
+    if(!list.length){ toast("候補を入力してください"); return; }
+    for(var i = list.length - 1; i > 0; i--){
+      var j = randIdx(i + 1), tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+    }
+    $("#lt-winner", root).textContent = "";
+    $("#lt-order", root).innerHTML = list.map(function(s){ return "<li>" + esc(s) + "</li>"; }).join("");
+  });
+};
+
+/* ================= init ================= */
+renderChips();
+renderGrid();
+if(location.hash){
+  var initial = location.hash.replace("#", "");
+  if(TOOLS.some(function(t){ return t.id === initial; })) openTool(initial);
+}
+</script>
+</body>
+</html>
