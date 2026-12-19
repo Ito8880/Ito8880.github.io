@@ -1,0 +1,1140 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>通信販売サイト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6f3; --surface:#ffffff; --surface2:#eef2ec; --ink:#16241b; --muted:#5d6f63;
+    --line:#dde5dc; --brand:#14532d; --brand-ink:#ffffff; --accent:#e86a17; --accent-soft:#fdeee2;
+    --gold:#e8a317; --danger:#c0392b; --ok:#1c7c43;
+    --shadow:0 10px 30px rgba(20,50,32,.10); --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1712; --surface:#17241b; --surface2:#1e2f23; --ink:#eaf2ec; --muted:#a7bbae;
+      --line:#2a3d2f; --brand:#2e7d4f; --accent:#f07f2e; --accent-soft:#33241a;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit; cursor:pointer; min-height:2.5rem}
+  input,select,textarea{font:inherit}
+  img,svg{display:block}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 20px}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky; top:0; z-index:40;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+  }
+  .head{display:flex; align-items:center; gap:18px; padding:12px 0}
+  .logo{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink); flex:none}
+  .logo-mark{
+    width:40px; height:40px; border-radius:12px; background:var(--brand); color:#fff;
+    display:grid; place-items:center; font-family:Archivo,sans-serif; font-weight:800; font-size:20px;
+  }
+  .logo-name{font-weight:900; font-size:19px; letter-spacing:.02em; line-height:1.1}
+  .logo-sub{font-size:10.5px; color:var(--muted); letter-spacing:.22em; font-family:Archivo,sans-serif; font-weight:600}
+  nav.main{display:flex; gap:4px; margin-left:8px}
+  nav.main a{
+    color:var(--ink); text-decoration:none; font-weight:700; font-size:14.5px;
+    padding:10px 12px; border-radius:10px;
+  }
+  nav.main a:hover{background:var(--surface2)}
+  .head-actions{margin-left:auto; display:flex; align-items:center; gap:10px}
+  .search{position:relative}
+  .search input{
+    width:210px; height:42px; border:1.5px solid var(--line); border-radius:999px;
+    background:var(--surface); color:var(--ink); padding:0 16px 0 40px; outline:none;
+  }
+  .search input:focus{border-color:var(--brand)}
+  .search svg{position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--muted)}
+  .icon-btn{
+    position:relative; width:44px; height:44px; border-radius:999px; border:1.5px solid var(--line);
+    background:var(--surface); color:var(--ink); display:grid; place-items:center; padding:0;
+  }
+  .icon-btn:hover{border-color:var(--brand)}
+  .cart-count{
+    position:absolute; top:-5px; right:-5px; min-width:21px; height:21px; padding:0 5px;
+    border-radius:999px; background:var(--accent); color:#fff; font-size:12px; font-weight:900;
+    display:grid; place-items:center; border:2px solid var(--bg);
+  }
+  .cart-count[hidden]{display:none}
+
+  /* ---------- hero ---------- */
+  .hero{
+    margin-top:22px; border-radius:26px; overflow:hidden; position:relative;
+    background:linear-gradient(120deg,#0f3d22 0%,#14532d 55%,#1d6a3e 100%); color:#fff;
+  }
+  .hero-in{display:grid; grid-template-columns:1.15fr .85fr; gap:20px; align-items:center; padding:44px 46px}
+  .hero-tag{
+    display:inline-block; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35);
+    padding:5px 14px; border-radius:999px; font-size:12.5px; font-weight:700; letter-spacing:.08em;
+  }
+  .hero h1{font-size:clamp(28px,4.4vw,44px); font-weight:900; line-height:1.3; margin:16px 0 12px}
+  .hero h1 .hl{color:#ffb26b}
+  .hero p{margin:0 0 24px; color:#d9ecdd; line-height:1.8; font-size:15.5px; max-width:34em}
+  .hero-cta{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+  .btn{
+    border:none; border-radius:999px; padding:13px 26px; font-weight:900; font-size:15px;
+    background:var(--accent); color:#fff; text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .btn:hover{filter:brightness(1.07)}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:transparent; border:1.5px solid rgba(255,255,255,.55); color:#fff}
+  .btn.brand{background:var(--brand); color:var(--brand-ink)}
+  .btn.wide{width:100%; justify-content:center}
+  .btn[disabled]{opacity:.45; cursor:not-allowed}
+  .coupon-note{font-size:13px; color:#cfe6d4}
+  .coupon-note code{
+    background:rgba(255,255,255,.16); border:1px dashed rgba(255,255,255,.6); border-radius:8px;
+    padding:2px 9px; font-family:Archivo,sans-serif; font-weight:800; letter-spacing:.06em; color:#fff;
+  }
+  .hero-art{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  .hero-art .tile{border-radius:18px; overflow:hidden; box-shadow:0 14px 30px rgba(0,0,0,.25)}
+  .hero-art .tile:nth-child(2){transform:translateY(18px)}
+  .hero-art .tile:nth-child(3){transform:translateY(-6px)}
+  .hero-art svg{width:100%; height:auto}
+
+  /* ---------- perks ---------- */
+  .perks{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:22px 0 6px}
+  .perk{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px 18px; display:flex; gap:13px; align-items:flex-start;
+  }
+  .perk .ic{
+    flex:none; width:42px; height:42px; border-radius:12px; background:var(--surface2);
+    display:grid; place-items:center; color:var(--brand);
+  }
+  @media (prefers-color-scheme: dark){ .perk .ic{color:#7fd6a4} }
+  .perk b{display:block; font-size:14.5px; margin-bottom:2px}
+  .perk span{font-size:12.5px; color:var(--muted); line-height:1.55; display:block}
+
+  /* ---------- shop controls ---------- */
+  .section-head{display:flex; align-items:baseline; gap:14px; margin:38px 0 6px; flex-wrap:wrap}
+  .section-head h2{font-size:25px; font-weight:900; margin:0}
+  .section-head .count{color:var(--muted); font-size:13.5px; font-weight:700}
+  .controls{
+    display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    position:sticky; top:65px; z-index:30; padding:12px 0;
+    background:color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter:blur(8px);
+  }
+  #catChips{display:flex; gap:9px; flex-wrap:wrap}
+  .search-m{display:none; width:100%; position:relative}
+  .search-m input{
+    width:100%; height:44px; border:1.5px solid var(--line); border-radius:999px;
+    background:var(--surface); color:var(--ink); padding:0 16px 0 42px; outline:none;
+  }
+  .search-m input:focus{border-color:var(--brand)}
+  .search-m svg{position:absolute; left:15px; top:50%; transform:translateY(-50%); color:var(--muted)}
+  .chip{
+    border:1.5px solid var(--line); background:var(--surface); color:var(--ink);
+    border-radius:999px; padding:9px 18px; font-weight:700; font-size:14px; min-height:42px;
+  }
+  .chip:hover{border-color:var(--brand)}
+  .chip.on{background:var(--brand); border-color:var(--brand); color:#fff}
+  .chip .heart{color:var(--accent)}
+  .chip.on .heart{color:#ffd9c2}
+  .sort{margin-left:auto; display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--muted); font-weight:700}
+  .sort select{
+    height:42px; border:1.5px solid var(--line); border-radius:999px; background:var(--surface);
+    color:var(--ink); padding:0 14px; font-weight:700; outline:none;
+  }
+
+  /* ---------- product grid ---------- */
+  .grid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; padding-bottom:8px}
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    overflow:hidden; display:flex; flex-direction:column; transition:box-shadow .2s ease, transform .2s ease;
+  }
+  .card:hover{box-shadow:var(--shadow); transform:translateY(-3px)}
+  .card-art{position:relative; cursor:pointer; border:none; padding:0; background:none; width:100%}
+  .card-art svg{width:100%; height:auto}
+  .badge{
+    position:absolute; top:12px; left:12px; font-size:11.5px; font-weight:900; letter-spacing:.05em;
+    padding:4px 11px; border-radius:999px; color:#fff; background:var(--accent);
+  }
+  .badge.new{background:var(--brand)}
+  .badge.pop{background:#7c4dbd}
+  .fav{
+    position:absolute; top:8px; right:8px; width:40px; height:40px; border-radius:999px;
+    border:none; background:color-mix(in srgb, var(--surface) 88%, transparent); color:var(--muted);
+    display:grid; place-items:center; padding:0;
+  }
+  .fav.on{color:#e0455a}
+  .fav.on svg path{fill:#e0455a}
+  .card-body{padding:14px 16px 16px; display:flex; flex-direction:column; gap:6px; flex:1}
+  .card-cat{font-size:11.5px; font-weight:700; color:var(--muted); letter-spacing:.1em}
+  .card-name{font-weight:900; font-size:16px; line-height:1.45; cursor:pointer; background:none; border:none; padding:0; text-align:left; color:var(--ink); min-height:0}
+  .card-name:hover{color:var(--brand)}
+  @media (prefers-color-scheme: dark){ .card-name:hover{color:#7fd6a4} }
+  .stars{color:var(--gold); font-size:13px; letter-spacing:2px}
+  .stars .off{color:var(--line)}
+  .rev{color:var(--muted); font-size:12.5px; font-weight:700; margin-left:6px; letter-spacing:0}
+  .price-row{display:flex; align-items:baseline; gap:9px; margin-top:auto; padding-top:6px; flex-wrap:wrap}
+  .price{font-family:Archivo,"Zen Kaku Gothic New",sans-serif; font-weight:800; font-size:20px}
+  .price small{font-size:12px; font-weight:700; color:var(--muted)}
+  .old{color:var(--muted); text-decoration:line-through; font-size:13.5px; font-weight:700}
+  .off-rate{color:var(--accent); font-weight:900; font-size:13px}
+  .stock{font-size:12px; font-weight:700; color:var(--ok)}
+  .stock.low{color:var(--accent)}
+  .add{
+    margin-top:8px; width:100%; border:none; border-radius:12px; padding:12px;
+    background:var(--brand); color:#fff; font-weight:900; font-size:14.5px;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .add:hover{filter:brightness(1.1)}
+  .add:active{transform:scale(.98)}
+  .empty{
+    grid-column:1/-1; text-align:center; padding:56px 20px; color:var(--muted);
+    background:var(--surface); border:1px dashed var(--line); border-radius:var(--radius); line-height:1.9;
+  }
+  .empty b{color:var(--ink); font-size:17px; display:block}
+
+  /* ---------- info / footer ---------- */
+  .info{margin:44px 0 0; display:grid; grid-template-columns:1fr 1fr; gap:18px}
+  .info-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:24px 26px}
+  .info-card h3{margin:0 0 14px; font-size:17px; font-weight:900}
+  .info-card dl{margin:0; display:grid; gap:12px}
+  .info-card dt{font-weight:900; font-size:13.5px; color:var(--brand)}
+  @media (prefers-color-scheme: dark){ .info-card dt{color:#7fd6a4} }
+  .info-card dd{margin:3px 0 0; font-size:14px; line-height:1.75; color:var(--muted)}
+  footer{margin-top:48px; border-top:1px solid var(--line); padding:30px 0 44px; color:var(--muted); font-size:13px}
+  .foot{display:flex; gap:26px; flex-wrap:wrap; align-items:flex-start; justify-content:space-between}
+  .foot b{color:var(--ink)}
+  .foot nav{display:flex; gap:18px; flex-wrap:wrap}
+  .foot a{color:var(--muted); text-decoration:none; font-weight:700; padding:6px 0; display:inline-block}
+  .foot a:hover{color:var(--ink)}
+
+  /* ---------- drawer / modal ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(10,22,15,.55); z-index:60;
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+  }
+  .overlay.show{opacity:1; pointer-events:auto}
+  .drawer{
+    position:fixed; top:0; right:0; bottom:0; width:min(430px,100vw); z-index:70;
+    background:var(--surface); transform:translateX(105%); transition:transform .3s ease;
+    display:flex; flex-direction:column; box-shadow:-16px 0 44px rgba(0,0,0,.22);
+  }
+  .drawer.show{transform:none}
+  .drawer-head{
+    display:flex; align-items:center; gap:10px; padding:18px 20px; border-bottom:1px solid var(--line);
+  }
+  .drawer-head h2{margin:0; font-size:19px; font-weight:900}
+  .drawer-head .n{color:var(--muted); font-weight:700; font-size:13.5px}
+  .close{
+    margin-left:auto; width:40px; height:40px; border-radius:999px; border:1.5px solid var(--line);
+    background:var(--surface); color:var(--ink); display:grid; place-items:center; padding:0; flex:none;
+  }
+  .drawer-body{flex:1; overflow-y:auto; padding:16px 20px}
+  .ship-bar{background:var(--surface2); border-radius:14px; padding:13px 16px; margin-bottom:16px; font-size:13px; font-weight:700; line-height:1.6}
+  .ship-bar .track{height:8px; border-radius:999px; background:var(--line); margin-top:8px; overflow:hidden}
+  .ship-bar .fill{height:100%; background:var(--accent); border-radius:999px; transition:width .35s ease}
+  .ship-bar .free{color:var(--ok)}
+  .cart-item{display:grid; grid-template-columns:76px 1fr auto; gap:13px; padding:14px 0; border-bottom:1px solid var(--line)}
+  .cart-item .thumb{border-radius:12px; overflow:hidden; align-self:start}
+  .cart-item .thumb svg{width:100%; height:auto}
+  .cart-item .nm{font-weight:900; font-size:14.5px; line-height:1.45}
+  .cart-item .opt{color:var(--muted); font-size:12.5px; font-weight:700; margin-top:2px}
+  .cart-item .pr{font-family:Archivo,sans-serif; font-weight:800; margin-top:6px; font-size:15px}
+  .qty{display:inline-flex; align-items:center; border:1.5px solid var(--line); border-radius:999px; margin-top:9px; overflow:hidden}
+  .qty button{width:36px; height:36px; border:none; background:var(--surface); color:var(--ink); font-weight:900; font-size:16px; padding:0}
+  .qty button:hover{background:var(--surface2)}
+  .qty output{min-width:34px; text-align:center; font-weight:900; font-size:14.5px}
+  .remove{background:none; border:none; color:var(--muted); font-size:12.5px; font-weight:700; padding:8px 2px; text-decoration:underline; min-height:36px}
+  .remove:hover{color:var(--danger)}
+  .cart-empty{text-align:center; padding:52px 10px; color:var(--muted); line-height:1.9}
+  .cart-empty b{color:var(--ink); font-size:17px; display:block}
+  .coupon{display:flex; gap:9px; margin:18px 0 4px}
+  .coupon input{
+    flex:1; min-width:0; height:44px; border:1.5px solid var(--line); border-radius:12px; background:var(--surface);
+    color:var(--ink); padding:0 14px; outline:none; text-transform:uppercase; font-family:Archivo,sans-serif; font-weight:700; letter-spacing:.05em;
+  }
+  .coupon input:focus{border-color:var(--brand)}
+  .coupon button{
+    border:1.5px solid var(--brand); background:var(--surface); color:var(--brand);
+    border-radius:12px; padding:0 18px; font-weight:900;
+  }
+  @media (prefers-color-scheme: dark){ .coupon button{color:#7fd6a4; border-color:#2e7d4f} }
+  .coupon-msg{font-size:12.5px; font-weight:700; margin-top:7px; min-height:18px}
+  .coupon-msg.ok{color:var(--ok)} .coupon-msg.ng{color:var(--danger)}
+  .totals{margin-top:14px; display:grid; gap:8px; font-size:14.5px}
+  .totals .row{display:flex; justify-content:space-between; font-weight:700; color:var(--muted)}
+  .totals .row b{color:var(--ink); font-family:Archivo,sans-serif}
+  .totals .row.discount b{color:var(--accent)}
+  .totals .row.grand{border-top:1.5px solid var(--line); padding-top:12px; margin-top:4px; color:var(--ink); font-size:16px; font-weight:900}
+  .totals .row.grand b{font-size:22px}
+  .drawer-foot{padding:16px 20px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); border-top:1px solid var(--line)}
+  .drawer-foot .note{font-size:12px; color:var(--muted); text-align:center; margin:10px 0 0; line-height:1.6}
+
+  .modal-wrap{
+    position:fixed; inset:0; z-index:80; display:none; place-items:center; padding:18px;
+    background:rgba(10,22,15,.55);
+  }
+  .modal-wrap.show{display:grid}
+  .modal{
+    background:var(--surface); border-radius:22px; width:min(760px,100%); max-height:92dvh; overflow-y:auto;
+    box-shadow:var(--shadow); position:relative;
+  }
+  .modal .close{position:absolute; top:14px; right:14px; z-index:2}
+  .detail{display:grid; grid-template-columns:1fr 1fr}
+  .detail-art svg{width:100%; height:100%; object-fit:cover}
+  .detail-body{padding:28px 28px 26px}
+  .detail-body .card-cat{margin-bottom:6px}
+  .detail-body h2{margin:0 0 8px; font-size:23px; font-weight:900; line-height:1.4; padding-right:36px}
+  .detail-desc{color:var(--muted); line-height:1.85; font-size:14.5px; margin:14px 0}
+  .opt-label{font-weight:900; font-size:13.5px; margin:16px 0 9px}
+  .opt-row{display:flex; gap:9px; flex-wrap:wrap}
+  .opt-btn{
+    border:1.5px solid var(--line); background:var(--surface); color:var(--ink);
+    border-radius:999px; padding:9px 18px; font-weight:700; font-size:14px; min-height:42px;
+  }
+  .opt-btn.on{border-color:var(--brand); background:var(--surface2); box-shadow:inset 0 0 0 1px var(--brand)}
+  .detail-buy{display:flex; gap:12px; align-items:center; margin-top:22px}
+  .detail-buy .qty{margin:0}
+  .detail-buy .add{margin:0; flex:1; padding:14px}
+  .detail-meta{margin-top:18px; padding-top:16px; border-top:1px solid var(--line); display:grid; gap:7px; font-size:13px; color:var(--muted); font-weight:700}
+
+  /* ---------- checkout ---------- */
+  .checkout{padding:28px}
+  .steps{display:flex; gap:0; margin:4px 0 24px; font-size:12.5px; font-weight:900}
+  .steps span{flex:1; text-align:center; padding:9px 4px; color:var(--muted); border-bottom:3px solid var(--line)}
+  .steps span.on{color:var(--brand); border-color:var(--brand)}
+  @media (prefers-color-scheme: dark){ .steps span.on{color:#7fd6a4; border-color:#2e7d4f} }
+  .checkout h2{margin:0 0 20px; font-size:22px; font-weight:900; padding-right:40px}
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  .field{display:grid; gap:7px}
+  .field.full{grid-column:1/-1}
+  .field label{font-weight:900; font-size:13.5px}
+  .field label .req{color:var(--accent); font-size:11.5px; margin-left:6px}
+  .field input,.field select,.field textarea{
+    border:1.5px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink);
+    padding:12px 14px; outline:none; width:100%; min-height:46px;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand)}
+  .field input.err{border-color:var(--danger)}
+  .field .msg{font-size:12px; color:var(--danger); font-weight:700; display:none}
+  .field .msg.show{display:block}
+  .pay-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:11px}
+  .pay{
+    border:1.5px solid var(--line); border-radius:14px; padding:15px 14px; cursor:pointer;
+    display:grid; gap:4px; background:var(--surface); text-align:left; color:var(--ink); min-height:0;
+  }
+  .pay b{font-size:14.5px}
+  .pay span{font-size:12px; color:var(--muted); line-height:1.55; font-weight:700}
+  .pay.on{border-color:var(--brand); background:var(--surface2); box-shadow:inset 0 0 0 1px var(--brand)}
+  .order-box{background:var(--surface2); border-radius:14px; padding:17px 19px; margin-top:20px}
+  .order-box h3{margin:0 0 11px; font-size:15px; font-weight:900}
+  .order-line{display:flex; justify-content:space-between; gap:14px; font-size:13.5px; font-weight:700; padding:5px 0; color:var(--muted)}
+  .order-line b{color:var(--ink); font-family:Archivo,sans-serif; flex:none}
+  .demo-note{font-size:12.5px; color:var(--muted); text-align:center; margin:14px 0 0; line-height:1.7}
+  .done{text-align:center; padding:20px 6px 8px}
+  .done .mark{
+    width:76px; height:76px; margin:0 auto 18px; border-radius:999px; background:var(--brand); color:#fff;
+    display:grid; place-items:center;
+  }
+  .done h2{padding:0}
+  .done p{color:var(--muted); line-height:1.9; font-size:14.5px; margin:0 0 8px}
+  .done .ono{
+    display:inline-block; background:var(--surface2); border-radius:12px; padding:11px 22px;
+    font-family:Archivo,sans-serif; font-weight:800; letter-spacing:.06em; margin:10px 0 22px;
+  }
+  .spin{
+    width:18px; height:18px; border-radius:999px; border:2.5px solid rgba(255,255,255,.4);
+    border-top-color:#fff; animation:sp .7s linear infinite; display:inline-block;
+  }
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  .toast{
+    position:fixed; left:50%; bottom:calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,80px); z-index:90; background:var(--ink); color:var(--bg);
+    padding:13px 22px; border-radius:999px; font-weight:900; font-size:14px; box-shadow:var(--shadow);
+    transition:transform .3s ease, opacity .3s ease; max-width:92vw; text-align:center;
+    opacity:0; pointer-events:none; visibility:hidden;
+  }
+  .toast.show{transform:translate(-50%,0); opacity:1; visibility:visible}
+
+  @media (max-width:960px){
+    .grid{grid-template-columns:repeat(3,1fr)}
+    .perks{grid-template-columns:repeat(2,1fr)}
+    nav.main{display:none}
+  }
+  @media (max-width:680px){
+    .wrap{padding:0 14px}
+    .search{display:none}
+    .search-m{display:block}
+    .hero-in{grid-template-columns:1fr; padding:30px 22px}
+    .hero-art{grid-template-columns:repeat(4,1fr); gap:9px}
+    .hero-art .tile:nth-child(2),.hero-art .tile:nth-child(3){transform:none}
+    .grid{grid-template-columns:repeat(2,1fr); gap:12px}
+    .card-body{padding:11px 12px 13px}
+    .card-name{font-size:14.5px}
+    .price{font-size:17px}
+    .controls{top:64px}
+    .sort{margin-left:0; width:100%}
+    .sort select{flex:1}
+    .info{grid-template-columns:1fr}
+    .detail{grid-template-columns:1fr}
+    .detail-body{padding:22px 20px}
+    .checkout{padding:22px 18px}
+    .form-grid{grid-template-columns:1fr}
+    .pay-grid{grid-template-columns:1fr}
+    .perks{grid-template-columns:1fr 1fr; gap:10px}
+    .perk{padding:13px 14px}
+    .logo-sub{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head">
+    <a class="logo" href="#top" aria-label="トップへ">
+      <span class="logo-mark">K</span>
+      <span>
+        <span class="logo-name">くらし商店</span><br>
+        <span class="logo-sub">KURASHI STORE</span>
+      </span>
+    </a>
+    <nav class="main" aria-label="メインメニュー">
+      <a href="#shop">商品一覧</a>
+      <a href="#guide">配送・お支払い</a>
+      <a href="#support">返品・交換</a>
+    </nav>
+    <div class="head-actions">
+      <div class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="searchInput" type="search" placeholder="商品を検索" aria-label="商品を検索">
+      </div>
+      <button class="icon-btn" id="favBtn" aria-label="お気に入りだけ表示">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8Z"/></svg>
+      </button>
+      <button class="icon-btn" id="cartBtn" aria-label="カートを開く">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.4l2.2 11.2a1.6 1.6 0 0 0 1.6 1.3h8.9a1.6 1.6 0 0 0 1.6-1.3L21.5 8H6"/><circle cx="10" cy="20.4" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="20.4" r="1.4" fill="currentColor" stroke="none"/></svg>
+        <span class="cart-count" id="cartCount" hidden>0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <section class="hero">
+    <div class="hero-in">
+      <div>
+        <span class="hero-tag">冬のくらし市 ・ 開催中</span>
+        <h1>毎日のくらしに、<br><span class="hl">ちょうどいい</span>ものを。</h1>
+        <p>ランニング、勉強、仕事、そして家での時間。長く使えて、使うたびに少しうれしくなる日用品を集めました。5,000円以上のご注文で送料無料です。</p>
+        <div class="hero-cta">
+          <a class="btn" href="#shop">商品を見る
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15m0 0 6-6m-6 6-6-6"/></svg>
+          </a>
+          <span class="coupon-note">初回クーポン <code>WELCOME10</code> で10%OFF</span>
+        </div>
+      </div>
+      <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="perks" aria-label="サービスのご案内">
+    <div class="perk">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18.5" r="1.8"/><circle cx="17.5" cy="18.5" r="1.8"/></svg></span>
+      <span><b>5,000円以上で送料無料</b><span>通常送料550円。ご注文確定後、2〜4営業日以内に発送します。</span></span>
+    </div>
+    <div class="perk">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.3M3 4v5h5"/></svg></span>
+      <span><b>30日間 返品・交換OK</b><span>未使用・未開封品は理由を問わず返品・交換できます。</span></span>
+    </div>
+    <div class="perk">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/></svg></span>
+      <span><b>選べるお支払い</b><span>クレジットカード / コンビニ払い / 代金引換。</span></span>
+    </div>
+    <div class="perk">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span>
+      <span><b>1年間の品質保証</b><span>通常使用での故障は無償で修理・交換します。</span></span>
+    </div>
+  </section>
+
+  <section id="shop">
+    <div class="section-head">
+      <h2>商品一覧</h2>
+      <span class="count" id="resultCount"></span>
+    </div>
+    <div class="controls">
+      <div class="search-m">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="searchInputM" type="search" placeholder="商品を検索" aria-label="商品を検索">
+      </div>
+      <div id="catChips" role="group" aria-label="カテゴリで絞り込む"></div>
+      <label class="sort">並び替え
+        <select id="sortSel" aria-label="並び替え">
+          <option value="rec">おすすめ順</option>
+          <option value="low">価格が安い順</option>
+          <option value="high">価格が高い順</option>
+          <option value="rate">評価が高い順</option>
+        </select>
+      </label>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="info" id="guide">
+    <div class="info-card">
+      <h3>配送・お支払いについて</h3>
+      <dl>
+        <div><dt>配送</dt><dd>ご注文確定後、2〜4営業日以内に発送します。送料は全国一律550円、商品合計5,000円以上で無料です。発送時に追跡番号をお知らせします。</dd></div>
+        <div><dt>お支払い</dt><dd>クレジットカード（Visa / Mastercard / JCB / AMEX）、コンビニ払い、代金引換（手数料330円）がご利用いただけます。</dd></div>
+        <div><dt>クーポン</dt><dd>初回のお買い物に使える10%OFFクーポン「WELCOME10」をカート画面でご入力ください。</dd></div>
+      </dl>
+    </div>
+    <div class="info-card" id="support">
+      <h3>返品・交換・保証</h3>
+      <dl>
+        <div><dt>返品・交換</dt><dd>商品到着後30日以内、未使用・未開封の商品は返品・交換が可能です。お客様都合の返送料はご負担をお願いしています。</dd></div>
+        <div><dt>不良品</dt><dd>初期不良や配送中の破損は、到着後7日以内にご連絡いただければ送料当店負担で交換いたします。</dd></div>
+        <div><dt>品質保証</dt><dd>すべての商品に1年間の品質保証が付きます。通常の使用で生じた故障は無償で修理または交換します。</dd></div>
+      </dl>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <b>くらし商店</b><br>
+      毎日のくらしに、ちょうどいいものを。
+    </div>
+    <nav aria-label="フッターメニュー">
+      <a href="#shop">商品一覧</a>
+      <a href="#guide">配送・お支払い</a>
+      <a href="#support">返品・交換</a>
+      <a href="#top">トップへ戻る</a>
+    </nav>
+  </div>
+</footer>
+
+<!-- cart drawer -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="ショッピングカート" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>カート</h2><span class="n" id="drawerCount"></span>
+    <button class="close" id="drawerClose" aria-label="カートを閉じる">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot" id="drawerFoot"></div>
+</aside>
+
+<!-- modal -->
+<div class="modal-wrap" id="modalWrap" role="dialog" aria-modal="true">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+
+/* ================= product art (flat illustrations) ================= */
+function art(type, c){
+  var bg = '<rect width="200" height="160" fill="'+c.bg+'"/>' +
+           '<circle cx="100" cy="82" r="56" fill="#ffffff" opacity=".45"/>' +
+           '<ellipse cx="100" cy="138" rx="46" ry="7" fill="#000000" opacity=".10"/>';
+  var s = "";
+  if(type==="mug"){
+    s = '<path d="M128 66h6a16 16 0 0 1 0 32h-8" fill="none" stroke="'+c.main+'" stroke-width="9"/>' +
+        '<path d="M64 52h68l-5 74a10 10 0 0 1-10 9H79a10 10 0 0 1-10-9Z" fill="'+c.main+'"/>' +
+        '<rect x="64" y="52" width="68" height="12" rx="6" fill="'+c.sub+'"/>' +
+        '<circle cx="98" cy="96" r="13" fill="#ffffff" opacity=".9"/>' +
+        '<path d="M84 38c0-6 6-6 6-12M104 38c0-6 6-6 6-12" stroke="'+c.sub+'" stroke-width="4.5" fill="none" stroke-linecap="round"/>';
+  } else if(type==="tote"){
+    s = '<path d="M78 58V44a22 22 0 0 1 44 0v14" fill="none" stroke="'+c.sub+'" stroke-width="8"/>' +
+        '<path d="M58 58h84l6 72a8 8 0 0 1-8 9H60a8 8 0 0 1-8-9Z" fill="'+c.main+'"/>' +
+        '<rect x="80" y="92" width="40" height="30" rx="5" fill="'+c.sub+'"/>' +
+        '<circle cx="100" cy="107" r="7" fill="#ffffff" opacity=".9"/>';
+  } else if(type==="bottle"){
+    s = '<rect x="88" y="26" width="24" height="16" rx="4" fill="'+c.sub+'"/>' +
+        '<path d="M84 42h32l4 16v68a12 12 0 0 1-12 12H92a12 12 0 0 1-12-12V58Z" fill="'+c.main+'"/>' +
+        '<rect x="80" y="86" width="40" height="26" fill="#ffffff" opacity=".85"/>' +
+        '<path d="M88 99h24" stroke="'+c.sub+'" stroke-width="5" stroke-linecap="round"/>' +
+        '<rect x="88" y="62" width="7" height="58" rx="3.5" fill="#ffffff" opacity=".35"/>';
+  } else if(type==="cap"){
+    s = '<path d="M52 104a48 46 0 0 1 96 0Z" fill="'+c.main+'"/>' +
+        '<path d="M100 58v46M72 66c8 11 12 24 13 38M128 66c-8 11-12 24-13 38" stroke="'+c.sub+'" stroke-width="4" fill="none" opacity=".65"/>' +
+        '<path d="M44 104h112a10 10 0 0 1-10 12H58a14 14 0 0 1-14-12Z" fill="'+c.sub+'"/>' +
+        '<circle cx="100" cy="57" r="6" fill="'+c.sub+'"/>';
+  } else if(type==="notebook"){
+    s = '<rect x="62" y="30" width="80" height="106" rx="8" fill="'+c.main+'"/>' +
+        '<rect x="62" y="30" width="16" height="106" rx="8" fill="'+c.sub+'"/>' +
+        '<circle cx="70" cy="46" r="3.4" fill="#ffffff"/><circle cx="70" cy="66" r="3.4" fill="#ffffff"/>' +
+        '<circle cx="70" cy="86" r="3.4" fill="#ffffff"/><circle cx="70" cy="106" r="3.4" fill="#ffffff"/>' +
+        '<rect x="90" y="52" width="38" height="8" rx="4" fill="#ffffff" opacity=".95"/>' +
+        '<rect x="90" y="70" width="38" height="5" rx="2.5" fill="#ffffff" opacity=".55"/>' +
+        '<rect x="90" y="82" width="30" height="5" rx="2.5" fill="#ffffff" opacity=".55"/>' +
+        '<rect x="90" y="94" width="34" height="5" rx="2.5" fill="#ffffff" opacity=".55"/>';
+  } else if(type==="shirt"){
+    s = '<path d="M76 40 44 58l14 26 12-6v56a6 6 0 0 0 6 6h48a6 6 0 0 0 6-6V78l12 6 14-26-32-18a24 13 0 0 1-48 0Z" fill="'+c.main+'"/>' +
+        '<path d="M76 40a24 13 0 0 0 48 0l-6-4a18 9 0 0 1-36 0Z" fill="'+c.sub+'"/>' +
+        '<path d="M70 108h60" stroke="'+c.sub+'" stroke-width="6" stroke-linecap="round" opacity=".8"/>' +
+        '<circle cx="100" cy="84" r="11" fill="#ffffff" opacity=".9"/>';
+  } else if(type==="backpack"){
+    s = '<path d="M84 44a16 12 0 0 1 32 0" fill="none" stroke="'+c.sub+'" stroke-width="8"/>' +
+        '<rect x="58" y="44" width="84" height="94" rx="24" fill="'+c.main+'"/>' +
+        '<path d="M58 76h84" stroke="'+c.sub+'" stroke-width="5" opacity=".7"/>' +
+        '<rect x="76" y="92" width="48" height="34" rx="12" fill="'+c.sub+'"/>' +
+        '<rect x="94" y="84" width="12" height="14" rx="4" fill="#ffffff" opacity=".9"/>';
+  } else if(type==="towel"){
+    s = '<rect x="52" y="96" width="96" height="34" rx="10" fill="'+c.sub+'"/>' +
+        '<rect x="58" y="68" width="84" height="34" rx="10" fill="'+c.main+'"/>' +
+        '<rect x="64" y="40" width="72" height="34" rx="10" fill="#ffffff"/>' +
+        '<path d="M64 56h72M58 84h84M52 112h96" stroke="'+c.sub+'" stroke-width="4" opacity=".55"/>';
+  } else if(type==="earbuds"){
+    s = '<rect x="56" y="52" width="88" height="82" rx="26" fill="'+c.main+'"/>' +
+        '<path d="M56 84h88" stroke="'+c.sub+'" stroke-width="5" opacity=".75"/>' +
+        '<circle cx="100" cy="108" r="5" fill="#ffffff"/>' +
+        '<circle cx="82" cy="68" r="9" fill="#ffffff" opacity=".92"/><circle cx="118" cy="68" r="9" fill="#ffffff" opacity=".92"/>' +
+        '<path d="M82 74v8M118 74v8" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".92"/>';
+  } else if(type==="lamp"){
+    s = '<circle cx="100" cy="66" r="34" fill="'+c.sub+'" opacity=".28"/>' +
+        '<path d="M72 74 86 34h28l14 40Z" fill="'+c.main+'"/>' +
+        '<rect x="70" y="72" width="60" height="9" rx="4.5" fill="'+c.sub+'"/>' +
+        '<rect x="96" y="81" width="8" height="42" fill="'+c.sub+'"/>' +
+        '<rect x="72" y="122" width="56" height="11" rx="5.5" fill="'+c.main+'"/>' +
+        '<circle cx="100" cy="90" r="6" fill="#ffd98a"/>';
+  } else if(type==="pouch"){
+    s = '<rect x="48" y="62" width="104" height="66" rx="18" fill="'+c.main+'"/>' +
+        '<path d="M48 84h104" stroke="'+c.sub+'" stroke-width="6"/>' +
+        '<rect x="128" y="76" width="13" height="17" rx="4" fill="'+c.sub+'"/>' +
+        '<circle cx="78" cy="108" r="10" fill="#ffffff" opacity=".9"/>' +
+        '<path d="M96 108h34" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".65"/>';
+  } else if(type==="socks"){
+    s = '<path d="M76 34h30v44l20 18a15 15 0 0 1-19 23l-31-24Z" fill="'+c.main+'"/>' +
+        '<path d="M112 34h30v44l20 18a15 15 0 0 1-19 23l-31-24Z" fill="'+c.sub+'" opacity=".92"/>' +
+        '<rect x="76" y="34" width="30" height="12" fill="#ffffff" opacity=".85"/>' +
+        '<rect x="112" y="34" width="30" height="12" fill="#ffffff" opacity=".85"/>';
+  }
+  return '<svg viewBox="0 0 200 160" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">' + bg + s + '</svg>';
+}
+
+/* ================= data ================= */
+var CATS = ["すべて","くらし","ランニング","仕事・勉強","ファッション"];
+var PRODUCTS = [
+  {id:1, name:"ほっとマグカップ 350ml", cat:"くらし", price:1980, old:2480, rating:4.8, rev:214, badge:"セール", stock:24,
+   type:"mug", colors:{bg:"#fdeee2",main:"#e86a17",sub:"#14532d"},
+   desc:"厚みのある陶器で、温かい飲みものが冷めにくいマグカップ。大きめの取っ手で持ちやすく、電子レンジ・食洗機にも対応しています。朝のコーヒーや勉強のお供に。",
+   optLabel:"カラー", opts:["オレンジ","グリーン","ホワイト"]},
+  {id:2, name:"キャンバストートバッグ A4対応", cat:"ファッション", price:2980, old:0, rating:4.6, rev:158, badge:"人気", stock:41,
+   type:"tote", colors:{bg:"#e7f0e4",main:"#2e7d4f",sub:"#e8a317"},
+   desc:"しっかりした帆布生地のトートバッグ。A4ファイルやノートPC（13インチ）がすっぽり入ります。内ポケット付きで小物の整理も簡単です。",
+   optLabel:"カラー", opts:["グリーン","ネイビー","ベージュ"]},
+  {id:3, name:"真空断熱ステンレスボトル 600ml", cat:"ランニング", price:3480, old:4280, rating:4.9, rev:392, badge:"セール", stock:8,
+   type:"bottle", colors:{bg:"#e2eefb",main:"#2563eb",sub:"#0f2c5c"},
+   desc:"保温・保冷どちらも6時間キープ。ワンタッチで開く飲み口と、漏れにくいロック機能付き。トレーニングにも通勤・通学にも使える600mlサイズです。",
+   optLabel:"カラー", opts:["ブルー","ブラック","ホワイト"]},
+  {id:4, name:"ランニングキャップ 軽量メッシュ", cat:"ランニング", price:2480, old:0, rating:4.5, rev:96, badge:"新着", stock:33,
+   type:"cap", colors:{bg:"#f3e8fd",main:"#7c4dbd",sub:"#3d2566"},
+   desc:"わずか58gの軽量キャップ。通気性のよいメッシュ素材で汗をかいても蒸れにくく、後ろのアジャスターでサイズ調整ができます。",
+   optLabel:"サイズ", opts:["フリー","Lサイズ"]},
+  {id:5, name:"方眼ノート B5 3冊セット", cat:"仕事・勉強", price:1280, old:0, rating:4.7, rev:301, badge:"人気", stock:120,
+   type:"notebook", colors:{bg:"#fdf3d8",main:"#e8a317",sub:"#8a5d06"},
+   desc:"5mm方眼で図や表が描きやすいノートの3冊セット。裏写りしにくい厚手の紙を使い、180度開く製本で書きやすさにこだわりました。",
+   optLabel:"罫線", opts:["方眼","横罫","無地"]},
+  {id:6, name:"ドライTシャツ 速乾・UVカット", cat:"ランニング", price:2280, old:2980, rating:4.4, rev:187, badge:"セール", stock:56,
+   type:"shirt", colors:{bg:"#e0f5ef",main:"#0e9488",sub:"#065f57"},
+   desc:"汗を素早く吸って乾かすドライ素材のTシャツ。UVカット機能付きで日中のランニングや屋外作業にも安心です。",
+   optLabel:"サイズ", opts:["S","M","L","XL"]},
+  {id:7, name:"デイパック 18L PCスリーブ付き", cat:"仕事・勉強", price:6980, old:8980, rating:4.8, rev:264, badge:"人気", stock:15,
+   type:"backpack", colors:{bg:"#eceff3",main:"#334155",sub:"#e86a17"},
+   desc:"15.6インチPCが入るクッション付きスリーブを備えた18Lデイパック。撥水加工で急な雨にも強く、背面ポケットで貴重品も守れます。",
+   optLabel:"カラー", opts:["チャコール","ネイビー","オリーブ"]},
+  {id:8, name:"今治タオル フェイスタオル 3枚組", cat:"くらし", price:2780, old:0, rating:4.9, rev:428, badge:"人気", stock:64,
+   type:"towel", colors:{bg:"#e8f6f3",main:"#14b8a6",sub:"#0b6e63"},
+   desc:"吸水性に優れた今治産タオルの3枚セット。洗うほどふんわりと育ち、毎日使ってもへたりにくい織り方が自慢です。",
+   optLabel:"カラー", opts:["ミックス","ホワイト","グレー"]},
+  {id:9, name:"ワイヤレスイヤホン ノイズキャンセリング", cat:"仕事・勉強", price:8980, old:12800, rating:4.6, rev:512, badge:"セール", stock:6,
+   type:"earbuds", colors:{bg:"#f1f5f9",main:"#1e293b",sub:"#64748b"},
+   desc:"周囲の騒音を抑えるノイズキャンセリング搭載。1回の充電で最大8時間、ケース併用で32時間再生できます。オンライン会議用のマイクもクリアです。",
+   optLabel:"カラー", opts:["ブラック","ホワイト"]},
+  {id:10, name:"LEDデスクライト 調光・調色", cat:"くらし", price:4480, old:0, rating:4.7, rev:143, badge:"新着", stock:28,
+   type:"lamp", colors:{bg:"#fff4d6",main:"#f59e0b",sub:"#92400e"},
+   desc:"明るさ5段階・色温度3段階の調整ができるLEDデスクライト。目にやさしいフリッカーフリー設計で、長時間の勉強や作業を支えます。",
+   optLabel:"カラー", opts:["ホワイト","ブラック"]},
+  {id:11, name:"ガジェットポーチ ケーブル収納", cat:"仕事・勉強", price:1780, old:2280, rating:4.5, rev:229, badge:"セール", stock:73,
+   type:"pouch", colors:{bg:"#fde8e8",main:"#dc2626",sub:"#7f1d1d"},
+   desc:"充電ケーブルやモバイルバッテリー、イヤホンをまとめて収納できるポーチ。メッシュポケットとゴムバンドで中身が散らかりません。",
+   optLabel:"カラー", opts:["レッド","グレー","ネイビー"]},
+  {id:12, name:"ランニングソックス 厚手クッション 2足組", cat:"ランニング", price:1580, old:0, rating:4.6, rev:176, badge:"新着", stock:88,
+   type:"socks", colors:{bg:"#e6f4ea",main:"#16a34a",sub:"#14532d"},
+   desc:"かかととつま先に厚手クッションを入れたランニング用ソックス。土踏まずのアーチサポートで、長い距離でも足裏の疲れを軽減します。",
+   optLabel:"サイズ", opts:["23-25cm","25-27cm","27-29cm"]}
+];
+var FREE_SHIP = 5000, SHIP_FEE = 550;
+
+/* ================= state ================= */
+var state = {
+  cat:"すべて", query:"", sort:"rec", favOnly:false,
+  favs:{}, cart:[], coupon:null
+};
+function $(id){ return document.getElementById(id); }
+function yen(n){ return "¥" + n.toLocaleString("ja-JP"); }
+function byId(id){ for(var i=0;i<PRODUCTS.length;i++) if(PRODUCTS[i].id===id) return PRODUCTS[i]; return null; }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+}
+function stars(r){
+  var full = Math.round(r), out = "";
+  for(var i=1;i<=5;i++) out += '<span class="'+(i<=full?"":"off")+'">★</span>';
+  return out;
+}
+
+/* ================= hero tiles ================= */
+$("heroArt").innerHTML = [3,1,7,4].map(function(id){
+  var p = byId(id);
+  return '<div class="tile">'+art(p.type,p.colors)+'</div>';
+}).join("");
+
+/* ================= category chips ================= */
+function renderChips(){
+  var html = CATS.map(function(c){
+    return '<button class="chip'+(state.cat===c && !state.favOnly?" on":"")+'" data-cat="'+c+'">'+c+'</button>';
+  }).join("");
+  html += '<button class="chip'+(state.favOnly?" on":"")+'" data-cat="__fav"><span class="heart">♥</span> お気に入り</button>';
+  $("catChips").innerHTML = html;
+  var chips = $("catChips").querySelectorAll(".chip");
+  for(var i=0;i<chips.length;i++){
+    chips[i].addEventListener("click", function(){
+      var c = this.getAttribute("data-cat");
+      if(c==="__fav"){ state.favOnly = true; }
+      else { state.favOnly = false; state.cat = c; }
+      renderChips(); renderGrid();
+    });
+  }
+}
+
+/* ================= product grid ================= */
+function visibleProducts(){
+  var list = PRODUCTS.filter(function(p){
+    if(state.favOnly && !state.favs[p.id]) return false;
+    if(!state.favOnly && state.cat!=="すべて" && p.cat!==state.cat) return false;
+    if(state.query){
+      var q = state.query.toLowerCase();
+      if((p.name+" "+p.cat).toLowerCase().indexOf(q)===-1) return false;
+    }
+    return true;
+  });
+  if(state.sort==="low")  list.sort(function(a,b){return a.price-b.price;});
+  if(state.sort==="high") list.sort(function(a,b){return b.price-a.price;});
+  if(state.sort==="rate") list.sort(function(a,b){return b.rating-a.rating || b.rev-a.rev;});
+  return list;
+}
+function badgeClass(b){ return b==="新着" ? "badge new" : (b==="人気" ? "badge pop" : "badge"); }
+
+function renderGrid(){
+  var list = visibleProducts();
+  $("resultCount").textContent = list.length + "件の商品";
+  if(!list.length){
+    $("grid").innerHTML = '<div class="empty"><b>該当する商品がありません</b>' +
+      (state.favOnly ? "気になる商品のハートを押すと、ここに集まります。" : "検索ワードやカテゴリを変えてお試しください。") + '</div>';
+    return;
+  }
+  $("grid").innerHTML = list.map(function(p){
+    var off = p.old ? Math.round((1 - p.price/p.old)*100) : 0;
+    return '<article class="card">' +
+      '<div style="position:relative">' +
+        '<button class="card-art" data-detail="'+p.id+'" aria-label="'+esc(p.name)+'の詳細を見る">'+art(p.type,p.colors)+'</button>' +
+        (p.badge ? '<span class="'+badgeClass(p.badge)+'">'+p.badge+'</span>' : '') +
+        '<button class="fav'+(state.favs[p.id]?" on":"")+'" data-fav="'+p.id+'" aria-label="お気に入りに追加">' +
+          '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8Z"/></svg>' +
+        '</button>' +
+      '</div>' +
+      '<div class="card-body">' +
+        '<span class="card-cat">'+p.cat+'</span>' +
+        '<button class="card-name" data-detail="'+p.id+'">'+esc(p.name)+'</button>' +
+        '<span><span class="stars">'+stars(p.rating)+'</span><span class="rev">'+p.rating.toFixed(1)+'（'+p.rev+'件）</span></span>' +
+        '<div class="price-row"><span class="price">'+yen(p.price)+'<small> 税込</small></span>' +
+          (p.old ? '<span class="old">'+yen(p.old)+'</span><span class="off-rate">'+off+'%OFF</span>' : '') +
+        '</div>' +
+        '<span class="stock'+(p.stock<=10?" low":"")+'">'+(p.stock<=10 ? "残りわずか（あと"+p.stock+"点）" : "在庫あり")+'</span>' +
+        '<button class="add" data-add="'+p.id+'">' +
+          '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.4l2.2 11.2a1.6 1.6 0 0 0 1.6 1.3h8.9a1.6 1.6 0 0 0 1.6-1.3L21.5 8H6"/><circle cx="10" cy="20.4" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="20.4" r="1.4" fill="currentColor" stroke="none"/></svg>' +
+          'カートに入れる</button>' +
+      '</div></article>';
+  }).join("");
+
+  bindGrid();
+}
+function bindGrid(){
+  var i, els;
+  els = $("grid").querySelectorAll("[data-add]");
+  for(i=0;i<els.length;i++) els[i].addEventListener("click", function(){
+    var p = byId(+this.getAttribute("data-add"));
+    addToCart(p, p.opts[0], 1);
+  });
+  els = $("grid").querySelectorAll("[data-detail]");
+  for(i=0;i<els.length;i++) els[i].addEventListener("click", function(){
+    openDetail(byId(+this.getAttribute("data-detail")));
+  });
+  els = $("grid").querySelectorAll("[data-fav]");
+  for(i=0;i<els.length;i++) els[i].addEventListener("click", function(){
+    var id = +this.getAttribute("data-fav");
+    state.favs[id] = !state.favs[id];
+    if(!state.favs[id]) delete state.favs[id];
+    toast(state.favs[id] ? "お気に入りに追加しました" : "お気に入りから外しました");
+    renderGrid();
+  });
+}
+
+/* ================= cart ================= */
+function cartCount(){ return state.cart.reduce(function(s,i){return s+i.qty;},0); }
+function cartSubtotal(){
+  return state.cart.reduce(function(s,i){ return s + byId(i.id).price * i.qty; },0);
+}
+function totals(){
+  var sub = cartSubtotal();
+  var discount = state.coupon ? Math.floor(sub * 0.10) : 0;
+  var ship = sub===0 ? 0 : ((sub - discount) >= FREE_SHIP ? 0 : SHIP_FEE);
+  return { sub:sub, discount:discount, ship:ship, grand:sub - discount + ship };
+}
+function addToCart(p, opt, qty){
+  var found = null;
+  for(var i=0;i<state.cart.length;i++){
+    if(state.cart[i].id===p.id && state.cart[i].opt===opt) found = state.cart[i];
+  }
+  if(found) found.qty = Math.min(found.qty + qty, p.stock);
+  else state.cart.push({id:p.id, opt:opt, qty:qty});
+  updateCartBadge(); renderDrawer();
+  toast("「"+p.name+"」をカートに入れました");
+}
+function updateCartBadge(){
+  var n = cartCount(), el = $("cartCount");
+  el.textContent = n; el.hidden = n===0;
+}
+function openDrawer(){
+  renderDrawer();
+  $("drawer").classList.add("show");
+  $("drawer").setAttribute("aria-hidden","false");
+  $("overlay").classList.add("show");
+}
+function closeDrawer(){
+  $("drawer").classList.remove("show");
+  $("drawer").setAttribute("aria-hidden","true");
+  $("overlay").classList.remove("show");
+}
+function renderDrawer(){
+  var body = $("drawerBody"), foot = $("drawerFoot"), t = totals();
+  $("drawerCount").textContent = cartCount() ? cartCount()+"点" : "";
+  if(!state.cart.length){
+    body.innerHTML = '<div class="cart-empty"><b>カートは空です</b>気になる商品をカートに入れてみましょう。</div>';
+    foot.innerHTML = '<button class="btn brand wide" id="goShop">商品を見る</button>';
+    $("goShop").addEventListener("click", function(){
+      closeDrawer();
+      document.getElementById("shop").scrollIntoView({behavior:"smooth"});
+    });
+    return;
+  }
+  var remain = FREE_SHIP - (t.sub - t.discount);
+  var pct = Math.min(100, Math.round((t.sub - t.discount) / FREE_SHIP * 100));
+  var html = '<div class="ship-bar">' +
+    (remain > 0
+      ? 'あと <b>'+yen(remain)+'</b> で送料無料になります'
+      : '<span class="free">送料無料でお届けします</span>') +
+    '<div class="track"><div class="fill" style="width:'+pct+'%"></div></div></div>';
+
+  html += state.cart.map(function(item, idx){
+    var p = byId(item.id);
+    return '<div class="cart-item">' +
+      '<div class="thumb">'+art(p.type,p.colors)+'</div>' +
+      '<div><div class="nm">'+esc(p.name)+'</div>' +
+      '<div class="opt">'+p.optLabel+'：'+esc(item.opt)+'</div>' +
+      '<div class="pr">'+yen(p.price*item.qty)+'</div>' +
+      '<span class="qty"><button data-dec="'+idx+'" aria-label="数量を減らす">−</button>' +
+      '<output>'+item.qty+'</output>' +
+      '<button data-inc="'+idx+'" aria-label="数量を増やす">＋</button></span></div>' +
+      '<button class="remove" data-del="'+idx+'">削除</button></div>';
+  }).join("");
+
+  html += '<div class="coupon"><input id="couponInput" placeholder="クーポンコード" aria-label="クーポンコード" value="'+(state.coupon||"")+'">' +
+          '<button id="couponBtn">適用</button></div>' +
+          '<div class="coupon-msg" id="couponMsg">'+(state.coupon ? '<span class="ok">クーポン適用中：10%OFF</span>' : '')+'</div>';
+
+  html += '<div class="totals">' +
+    '<div class="row"><span>小計</span><b>'+yen(t.sub)+'</b></div>' +
+    (t.discount ? '<div class="row discount"><span>クーポン割引（10%）</span><b>−'+yen(t.discount)+'</b></div>' : '') +
+    '<div class="row"><span>送料</span><b>'+(t.ship===0 ? "無料" : yen(t.ship))+'</b></div>' +
+    '<div class="row grand"><span>合計（税込）</span><b>'+yen(t.grand)+'</b></div></div>';
+  body.innerHTML = html;
+
+  foot.innerHTML = '<button class="btn wide" id="toCheckout">注文手続きへ進む</button>' +
+    '<p class="note">5,000円以上のご注文で送料無料 ／ 30日間返品・交換OK</p>';
+
+  var i, els;
+  els = body.querySelectorAll("[data-inc]");
+  for(i=0;i<els.length;i++) els[i].addEventListener("click", function(){
+    var it = state.cart[+this.getAttribute("data-inc")];
+    it.qty = Math.min(it.qty+1, byId(it.id).stock);
+    updateCartBadge(); renderDrawer();
+  });
+  els = body.querySelectorAll("[data-dec]");
+  for(i=0;i<els.length;i++) els[i].addEventListener("click", function(){
+    var idx = +this.getAttribute("data-dec");
+    state.cart[idx].qty--;
+    if(state.cart[idx].qty<=0) state.cart.splice(idx,1);
+    updateCartBadge(); renderDrawer();
+  });
+  els = body.querySelectorAll("[data-del]");
+  for(i=0;i<els.length;i++) els[i].addEventListener("click", function(){
+    state.cart.splice(+this.getAttribute("data-del"),1);
+    updateCartBadge(); renderDrawer();
+  });
+  $("couponBtn").addEventListener("click", function(){
+    var code = $("couponInput").value.trim().toUpperCase();
+    var msg = $("couponMsg");
+    if(code==="WELCOME10"){
+      state.coupon = code; renderDrawer();
+      toast("クーポンを適用しました（10%OFF）");
+    } else {
+      state.coupon = null;
+      msg.innerHTML = '<span class="ng">このクーポンコードは使えません</span>';
+      renderDrawerTotalsOnly();
+    }
+  });
+  $("toCheckout").addEventListener("click", function(){
+    closeDrawer(); openCheckout();
+  });
+}
+function renderDrawerTotalsOnly(){
+  /* re-render but keep the error message visible */
+  var msgHtml = $("couponMsg") ? $("couponMsg").innerHTML : "";
+  renderDrawer();
+  if($("couponMsg")) $("couponMsg").innerHTML = msgHtml;
+}
+
+/* ================= modal helpers ================= */
+function openModal(html){
+  $("modalBox").innerHTML = html;
+  $("modalWrap").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+function closeModal(){
+  $("modalWrap").classList.remove("show");
+  $("modalBox").innerHTML = "";
+  document.body.style.overflow = "";
+}
+$("modalWrap").addEventListener("click", function(e){
+  if(e.target === this) closeModal();
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape"){ closeModal(); closeDrawer(); }
+});
+var closeBtnHtml = '<button class="close" data-close aria-label="閉じる">' +
+  '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>';
+function bindClose(){
+  var els = $("modalBox").querySelectorAll("[data-close]");
+  for(var i=0;i<els.length;i++) els[i].addEventListener("click", closeModal);
+}
+
+/* ================= product detail ================= */
+function openDetail(p){
+  var selOpt = p.opts[0], qty = 1;
+  var off = p.old ? Math.round((1 - p.price/p.old)*100) : 0;
+  openModal(
+    closeBtnHtml +
+    '<div class="detail">' +
+      '<div class="detail-art">'+art(p.type,p.colors)+'</div>' +
+      '<div class="detail-body">' +
+        '<div class="card-cat">'+p.cat+(p.badge ? " ／ "+p.badge : "")+'</div>' +
+        '<h2>'+esc(p.name)+'</h2>' +
+        '<span class="stars">'+stars(p.rating)+'</span><span class="rev">'+p.rating.toFixed(1)+'（レビュー'+p.rev+'件）</span>' +
+        '<div class="price-row"><span class="price" style="font-size:26px">'+yen(p.price)+'<small> 税込</small></span>' +
+          (p.old ? '<span class="old">'+yen(p.old)+'</span><span class="off-rate">'+off+'%OFF</span>' : '') + '</div>' +
+        '<p class="detail-desc">'+esc(p.desc)+'</p>' +
+        '<div class="opt-label">'+p.optLabel+'を選ぶ</div>' +
+        '<div class="opt-row" id="optRow">' +
+          p.opts.map(function(o,i){ return '<button class="opt-btn'+(i===0?" on":"")+'" data-opt="'+esc(o)+'">'+esc(o)+'</button>'; }).join("") +
+        '</div>' +
+        '<div class="detail-buy">' +
+          '<span class="qty"><button id="dDec" aria-label="数量を減らす">−</button><output id="dQty">1</output><button id="dInc" aria-label="数量を増やす">＋</button></span>' +
+          '<button class="add" id="dAdd">カートに入れる</button>' +
+        '</div>' +
+        '<div class="detail-meta">' +
+          '<span>'+(p.stock<=10 ? "在庫：残り"+p.stock+"点" : "在庫：あり")+' ／ ご注文確定後2〜4営業日以内に発送</span>' +
+          '<span>5,000円以上のご注文で送料無料 ／ 30日間返品・交換OK</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>'
+  );
+  bindClose();
+  var optBtns = $("optRow").querySelectorAll(".opt-btn");
+  for(var i=0;i<optBtns.length;i++) optBtns[i].addEventListener("click", function(){
+    selOpt = this.getAttribute("data-opt");
+    for(var j=0;j<optBtns.length;j++) optBtns[j].classList.toggle("on", optBtns[j]===this);
+  });
+  $("dInc").addEventListener("click", function(){ qty = Math.min(qty+1, p.stock); $("dQty").textContent = qty; });
+  $("dDec").addEventListener("click", function(){ qty = Math.max(qty-1, 1); $("dQty").textContent = qty; });
+  $("dAdd").addEventListener("click", function(){
+    addToCart(p, selOpt, qty);
+    closeModal(); openDrawer();
+  });
+}
+
+/* ================= checkout ================= */
+function orderLinesHtml(){
+  var t = totals();
+  var html = state.cart.map(function(item){
+    var p = byId(item.id);
+    return '<div class="order-line"><span>'+esc(p.name)+'（'+esc(item.opt)+'）× '+item.qty+'</span><b>'+yen(p.price*item.qty)+'</b></div>';
+  }).join("");
+  html += '<div class="order-line"><span>小計</span><b>'+yen(t.sub)+'</b></div>';
+  if(t.discount) html += '<div class="order-line"><span>クーポン割引</span><b>−'+yen(t.discount)+'</b></div>';
+  html += '<div class="order-line"><span>送料</span><b>'+(t.ship===0?"無料":yen(t.ship))+'</b></div>';
+  html += '<div class="order-line" style="color:var(--ink);font-size:15px"><span>合計（税込）</span><b>'+yen(t.grand)+'</b></div>';
+  return html;
+}
+function openCheckout(){
+  if(!state.cart.length) return;
+  var pay = "card";
+  openModal(
+    closeBtnHtml +
+    '<div class="checkout">' +
+      '<div class="steps"><span>1. カート</span><span class="on">2. お届け先・お支払い</span><span>3. 完了</span></div>' +
+      '<h2>注文手続き</h2>' +
+      '<form id="coForm" novalidate>' +
+        '<div class="form-grid">' +
+          '<div class="field"><label for="fName">お名前<span class="req">必須</span></label>' +
+            '<input id="fName" autocomplete="name" placeholder="例）山田 太郎"><span class="msg" id="mName">お名前を入力してください</span></div>' +
+          '<div class="field"><label for="fMail">メールアドレス<span class="req">必須</span></label>' +
+            '<input id="fMail" type="email" autocomplete="email" placeholder="例）taro@example.com"><span class="msg" id="mMail">メールアドレスの形式を確認してください</span></div>' +
+          '<div class="field"><label for="fZip">郵便番号<span class="req">必須</span></label>' +
+            '<input id="fZip" inputmode="numeric" autocomplete="postal-code" placeholder="例）963-8001"><span class="msg" id="mZip">郵便番号を入力してください</span></div>' +
+          '<div class="field"><label for="fPref">都道府県<span class="req">必須</span></label>' +
+            '<select id="fPref"><option value="">選択してください</option>' +
+            ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"]
+              .map(function(p){ return '<option'+(p==="福島県"?" selected":"")+'>'+p+'</option>'; }).join("") +
+            '</select><span class="msg" id="mPref">都道府県を選択してください</span></div>' +
+          '<div class="field full"><label for="fAddr">住所<span class="req">必須</span></label>' +
+            '<input id="fAddr" autocomplete="street-address" placeholder="例）郡山市駅前1-1-1 ○○マンション101号室"><span class="msg" id="mAddr">住所を入力してください</span></div>' +
+          '<div class="field full"><label for="fNote">備考（任意）</label>' +
+            '<textarea id="fNote" rows="2" placeholder="配送希望時間などがあればご記入ください"></textarea></div>' +
+        '</div>' +
+        '<div class="opt-label" style="margin-top:22px">お支払い方法</div>' +
+        '<div class="pay-grid" id="payGrid">' +
+          '<button type="button" class="pay on" data-pay="card"><b>クレジットカード</b><span>Visa / Mastercard / JCB / AMEX</span></button>' +
+          '<button type="button" class="pay" data-pay="konbini"><b>コンビニ払い</b><span>注文後に払込番号をお知らせします</span></button>' +
+          '<button type="button" class="pay" data-pay="cod"><b>代金引換</b><span>商品到着時にお支払い（手数料330円）</span></button>' +
+        '</div>' +
+        '<div class="order-box"><h3>ご注文内容</h3>'+orderLinesHtml()+'</div>' +
+        '<button type="submit" class="btn wide" id="coSubmit" style="margin-top:20px;padding:16px">注文を確定する</button>' +
+        '<p class="demo-note">これはデモ注文です。実際の決済・発送は行われません。</p>' +
+      '</form>' +
+    '</div>'
+  );
+  bindClose();
+  var payBtns = $("payGrid").querySelectorAll(".pay");
+  for(var i=0;i<payBtns.length;i++) payBtns[i].addEventListener("click", function(){
+    pay = this.getAttribute("data-pay");
+    for(var j=0;j<payBtns.length;j++) payBtns[j].classList.toggle("on", payBtns[j]===this);
+  });
+
+  function check(id, msgId, ok){
+    $(id).classList.toggle("err", !ok);
+    $(msgId).classList.toggle("show", !ok);
+    return ok;
+  }
+  $("coForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var ok = true;
+    ok = check("fName","mName", $("fName").value.trim().length>0) && ok;
+    ok = check("fMail","mMail", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("fMail").value.trim())) && ok;
+    ok = check("fZip","mZip", /^[0-9]{3}-?[0-9]{4}$/.test($("fZip").value.trim())) && ok;
+    ok = check("fPref","mPref", $("fPref").value!=="") && ok;
+    ok = check("fAddr","mAddr", $("fAddr").value.trim().length>0) && ok;
+    if(!ok){ toast("入力内容を確認してください"); return; }
+
+    var btn = $("coSubmit");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> 注文を処理しています…';
+    var name = $("fName").value.trim();
+    var grand = totals().grand + (pay==="cod" ? 330 : 0);
+    var payName = pay==="card" ? "クレジットカード" : (pay==="konbini" ? "コンビニ払い" : "代金引換");
+    setTimeout(function(){ showDone(name, grand, payName); }, 1000);
+  });
+}
+function showDone(name, grand, payName){
+  var now = new Date();
+  var ono = "KS" + now.getFullYear() +
+    String(now.getMonth()+1).padStart(2,"0") + String(now.getDate()).padStart(2,"0") +
+    "-" + Math.floor(1000 + Math.random()*9000);
+  openModal(
+    closeBtnHtml +
+    '<div class="checkout"><div class="done">' +
+      '<div class="steps"><span>1. カート</span><span>2. お届け先・お支払い</span><span class="on">3. 完了</span></div>' +
+      '<div class="mark"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></div>' +
+      '<h2>ご注文ありがとうございました</h2>' +
+      '<p>'+esc(name)+' 様<br>ご注文を受け付けました。確認メールをお送りします。<br>' +
+      'お支払い方法：'+payName+' ／ 合計：<b>'+yen(grand)+'</b>'+(payName==="代金引換" ? "（代引手数料330円含む）" : "")+'</p>' +
+      '<div class="ono">注文番号：'+ono+'</div><br>' +
+      '<button class="btn brand" data-close>買い物を続ける</button>' +
+      '<p class="demo-note">デモ注文のため、実際の決済・発送は行われません。</p>' +
+    '</div></div>'
+  );
+  bindClose();
+  state.cart = []; state.coupon = null;
+  updateCartBadge(); renderDrawer();
+}
+
+/* ================= header wiring ================= */
+$("cartBtn").addEventListener("click", openDrawer);
+$("drawerClose").addEventListener("click", closeDrawer);
+$("overlay").addEventListener("click", closeDrawer);
+$("favBtn").addEventListener("click", function(){
+  state.favOnly = true; renderChips(); renderGrid();
+  document.getElementById("shop").scrollIntoView({behavior:"smooth"});
+});
+function onSearch(el){
+  state.query = el.value.trim();
+  var other = el.id === "searchInput" ? $("searchInputM") : $("searchInput");
+  if(other) other.value = el.value;
+  renderGrid();
+}
+$("searchInput").addEventListener("input", function(){ onSearch(this); });
+$("searchInputM").addEventListener("input", function(){ onSearch(this); });
+$("sortSel").addEventListener("change", function(){
+  state.sort = this.value; renderGrid();
+});
+
+/* ================= init ================= */
+renderChips();
+renderGrid();
+updateCartBadge();
+renderDrawer();
+</script>
+</body>
+</html>
