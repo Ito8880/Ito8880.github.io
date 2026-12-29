@@ -4,10 +4,211 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>【PR】おすすめ参考書</title>
+<style>
+:root{--ink:#172033;--accent:#bf0000;--accent2:#ff7a59;--paper:#fff8ef;--card:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:linear-gradient(180deg,#fff3df,var(--paper) 45%,#eef4ff);overflow-x:hidden}
+a{color:#0b57d0}
+.topbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);box-shadow:0 2px 16px rgba(23,32,51,.08)}
+.logo{font-weight:800;letter-spacing:.04em}
+.menu-btn{border:0;border-radius:999px;padding:10px 18px;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
+/* 8. ドロワーメニュー */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(10,15,30,.45);opacity:0;pointer-events:none;transition:opacity .35s}
+.overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;z-index:61;width:min(320px,85vw);height:100dvh;padding:24px;background:#fff;box-shadow:-12px 0 40px rgba(0,0,0,.2);transform:translateX(105%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.drawer.open{transform:translateX(0)}
+.drawer nav{display:grid;gap:12px;margin-top:28px}
+.drawer nav a{padding:14px 16px;border-radius:14px;background:#fff3df;color:var(--ink);font-weight:700;text-decoration:none}
+.drawer nav a:hover{background:#ffe3bd}
+.close-btn{float:right;border:0;background:#eef1f6;border-radius:50%;width:42px;height:42px;font-size:20px;cursor:pointer}
+/* 3. 文字マーキー */
+.marquee{overflow:hidden;background:var(--accent);color:#fff;padding:10px 0;white-space:nowrap}
+.marquee-track{display:flex;width:max-content;animation:marquee 20s linear infinite}
+.marquee span{padding-right:48px;font-weight:800;letter-spacing:.08em}
+@keyframes marquee{to{transform:translateX(-50%)}}
+main{width:min(920px,92vw);margin:0 auto;padding:56px 0 80px}
+.hero{text-align:center;padding:36px 0 28px}
+.eyebrow{font-weight:800;color:var(--accent);letter-spacing:.18em}
+h1{font-size:clamp(2rem,7vw,4.2rem);line-height:1.2;margin:.2em 0;min-height:1.2em}
+/* 1. タイピング演出のカーソル */
+.cursor{display:inline-block;width:.08em;height:.9em;margin-left:.06em;background:var(--accent);vertical-align:-.08em;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.lead{font-size:1.08rem;line-height:1.9}
+.actions{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:28px}
+/* 6. マグネットボタン */
+.magnetic{display:inline-block;border:0;border-radius:999px;padding:16px 28px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:1rem;font-weight:800;text-decoration:none;cursor:pointer;box-shadow:0 12px 28px rgba(191,0,0,.28);transition:box-shadow .25s;will-change:transform}
+.magnetic.secondary{background:#fff;color:var(--ink);box-shadow:0 12px 28px rgba(23,32,51,.14)}
+.magnetic:hover{box-shadow:0 18px 36px rgba(191,0,0,.35)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:44px 0}
+.stat{background:rgba(255,255,255,.82);border-radius:22px;padding:24px 10px;text-align:center;box-shadow:0 10px 30px rgba(23,32,51,.08)}
+.stat strong{display:block;font-size:clamp(2rem,7vw,3.4rem);color:var(--accent)}
+section{margin-top:72px}
+h2{font-size:clamp(1.6rem,5vw,2.4rem)}
+/* 4. カードホバー */
+.card{background:var(--card);border-radius:26px;padding:30px;box-shadow:0 14px 36px rgba(23,32,51,.12);transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s}
+.card:hover{transform:translateY(-10px) rotate(-.6deg) scale(1.02);box-shadow:0 30px 60px rgba(23,32,51,.22)}
+.card table{margin:0 auto;background:#fff}
+.card a img{transition:transform .45s}
+.card:hover a img{transform:scale(1.07) rotate(1deg)}
+.note{color:#5b6577;line-height:1.8}
+.effects{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;padding:0;list-style:none;counter-reset:effect}
+.effects li{background:#fff;border-radius:20px;padding:22px;font-weight:800;box-shadow:0 10px 28px rgba(23,32,51,.08);transition:transform .3s,box-shadow .3s}
+.effects li:hover{transform:translateY(-6px);box-shadow:0 20px 40px rgba(23,32,51,.16)}
+.effects li::before{counter-increment:effect;content:counter(effect);display:grid;place-items:center;width:38px;height:38px;margin-bottom:12px;border-radius:50%;background:var(--accent);color:#fff}
+footer{text-align:center;color:#5b6577;line-height:1.8;padding:20px}
+/* 5. スクロールフェードイン */
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+#confetti{position:fixed;inset:0;z-index:999;pointer-events:none}
+@media(max-width:600px){.stats{grid-template-columns:1fr}.card{padding:22px 10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+</style>
 </head>
 <body>
-<h1>【PR】おすすめ参考書</h1>
+<header class="topbar">
+  <div class="logo">【PR】おすすめ参考書</div>
+  <button class="menu-btn" id="openDrawer" aria-expanded="false" aria-controls="drawer">☰ メニュー</button>
+</header>
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <button class="close-btn" id="closeDrawer" aria-label="メニューを閉じる">×</button>
+  <h2>メニュー</h2>
+  <nav>
+    <a href="#top">トップ</a>
+    <a href="#book">おすすめの1冊</a>
+    <a href="#effects">追加した8つの動き</a>
+  </nav>
+</aside>
+<div class="marquee" aria-label="【PR】おすすめ参考書 ITパスポート 教科書 令和08年版">
+  <div class="marquee-track">
+    <span>【PR】おすすめ参考書 ✦ ITパスポート 教科書 令和08年版 ✦ 楽天市場 ✦</span>
+    <span aria-hidden="true">【PR】おすすめ参考書 ✦ ITパスポート 教科書 令和08年版 ✦ 楽天市場 ✦</span>
+  </div>
+</div>
+<main id="top">
+  <section class="hero">
+    <p class="eyebrow">RECOMMEND</p>
+    <h1><span id="typing">【PR】おすすめ参考書</span><span class="cursor" aria-hidden="true"></span></h1>
+    <p class="lead">ITパスポート合格を目指す方へ、令和08年版のおすすめ参考書をご紹介します。<br>ボタンに近づいたり、カードにホバーしたりして、ページの動きも楽しんでください。</p>
+    <div class="actions">
+      <button class="magnetic" id="confettiBtn" type="button">🎉 コンフェッティを飛ばす</button>
+      <a class="magnetic secondary" href="#book">おすすめの本を見る ↓</a>
+    </div>
+    <div class="stats reveal">
+      <div class="stat"><strong><span data-count="8">0</span></strong>つの動き</div>
+      <div class="stat"><strong><span data-count="1">0</span></strong>冊のおすすめ</div>
+      <div class="stat"><strong><span data-count="100">0</span>%</strong>【PR】表記</div>
+    </div>
+  </section>
+  <section id="book" class="reveal">
+    <h2>おすすめの1冊</h2>
+    <article class="card">
 <table cellpadding="0" cellspacing="0" border="0" style=" border:1px solid #ccc; width:300px;"><tbody><tr style="border-style:none;"><td style="vertical-align:top; border-style:none; padding:10px; width:44px;"><a href="https://rpx.a8.net/svt/ejp?a8mat=4BJ2A6+AINPIQ+2HOM+BWGDT&rakuten=y&a8ejpredirect=https%3A%2F%2Fhb.afl.rakuten.co.jp%2Fhgc%2Fg00up864.2bo11987.g00up864.2bo12ff1%2Fa26122909620_4BJ2A6_AINPIQ_2HOM_BWGDT%3Fpc%3Dhttps%253A%252F%252Fitem.rakuten.co.jp%252Fformira88%252Fmnd-3azbo3zi9ijgepy0%252F%26m%3Dhttp%253A%252F%252Fm.rakuten.co.jp%252Fformira88%252Fi%252F10727466%252F%26rafcid%3Dwsc_i_is_a9f492a7-8ef9-40e2-ab89-4bc43a1ee283" rel="nofollow"><img style="max-width: initial;" border="0" alt="" src="https://thumbnail.image.rakuten.co.jp/@0_mall/formira88/cabinet/11481763/p-4297152436-01.jpg?_ex=64x64"></a></td><td style="font-size:12px; vertical-align:middle; border-style:none; padding:10px;"><p style="padding:0; margin:0;"><a href="https://rpx.a8.net/svt/ejp?a8mat=4BJ2A6+AINPIQ+2HOM+BWGDT&rakuten=y&a8ejpredirect=https%3A%2F%2Fhb.afl.rakuten.co.jp%2Fhgc%2Fg00up864.2bo11987.g00up864.2bo12ff1%2Fa26122909620_4BJ2A6_AINPIQ_2HOM_BWGDT%3Fpc%3Dhttps%253A%252F%252Fitem.rakuten.co.jp%252Fformira88%252Fmnd-3azbo3zi9ijgepy0%252F%26m%3Dhttp%253A%252F%252Fm.rakuten.co.jp%252Fformira88%252Fi%252F10727466%252F%26rafcid%3Dwsc_i_is_a9f492a7-8ef9-40e2-ab89-4bc43a1ee283" rel="nofollow">ITパスポート 教科書 令和08年版</a></p></td></tr></tbody></table>
 <img border="0" width="1" height="1" src="https://www16.a8.net/0.gif?a8mat=4BJ2A6+AINPIQ+2HOM+BWGDT" alt="">
+    </article>
+    <p class="note">カードにマウスを乗せると、浮き上がって少し傾きます。商品画像やタイトルをクリックすると楽天市場の商品ページが開きます。</p>
+  </section>
+  <section id="effects" class="reveal">
+    <h2>追加した8つの動き</h2>
+    <ol class="effects">
+      <li class="reveal">タイピング演出</li>
+      <li class="reveal">数字カウントアップ</li>
+      <li class="reveal">文字マーキー</li>
+      <li class="reveal">カードホバー</li>
+      <li class="reveal">スクロールフェードイン</li>
+      <li class="reveal">マグネットボタン</li>
+      <li class="reveal">コンフェッティ</li>
+      <li class="reveal">ドロワーメニュー</li>
+    </ol>
+  </section>
+</main>
+<footer class="reveal">【PR】 本ページにはアフィリエイトリンクが含まれます。リンク先は楽天市場です。</footer>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script>
+(function(){
+  "use strict";
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // 1. タイピング演出
+  var typing=document.getElementById("typing");
+  if(typing&&!reduced){
+    var text=typing.textContent.trim(),i=0;
+    typing.textContent="";
+    var timer=setInterval(function(){
+      i++;typing.textContent=text.slice(0,i);
+      if(i>=text.length)clearInterval(timer);
+    },110);
+  }
+  // 2. 数字カウントアップ / 5. スクロールフェードイン
+  function countUp(el){
+    var goal=Number(el.getAttribute("data-count")),start=null;
+    if(reduced){el.textContent=goal;return;}
+    function step(now){
+      if(!start)start=now;
+      var p=Math.min((now-start)/1300,1);
+      el.textContent=Math.round(goal*(1-Math.pow(1-p,3)));
+      if(p<1)requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var observer=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(!entry.isIntersecting)return;
+      entry.target.classList.add("in");
+      entry.target.querySelectorAll("[data-count]").forEach(countUp);
+      observer.unobserve(entry.target);
+    });
+  },{threshold:.18});
+  document.querySelectorAll(".reveal").forEach(function(el){observer.observe(el);});
+  // 6. マグネットボタン
+  if(window.matchMedia("(pointer:fine)").matches&&!reduced){
+    document.querySelectorAll(".magnetic").forEach(function(btn){
+      btn.addEventListener("mousemove",function(e){
+        var r=btn.getBoundingClientRect();
+        var x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+        btn.style.transform="translate("+x*.28+"px,"+y*.38+"px)";
+      });
+      btn.addEventListener("mouseleave",function(){btn.style.transform="";});
+    });
+  }
+  // 8. ドロワーメニュー
+  var drawer=document.getElementById("drawer"),overlay=document.getElementById("overlay"),openBtn=document.getElementById("openDrawer");
+  function setDrawer(open){
+    drawer.classList.toggle("open",open);
+    overlay.classList.toggle("open",open);
+    drawer.setAttribute("aria-hidden",String(!open));
+    openBtn.setAttribute("aria-expanded",String(open));
+  }
+  openBtn.addEventListener("click",function(){setDrawer(true);});
+  document.getElementById("closeDrawer").addEventListener("click",function(){setDrawer(false);});
+  overlay.addEventListener("click",function(){setDrawer(false);});
+  drawer.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){setDrawer(false);});});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")setDrawer(false);});
+  // 7. コンフェッティ
+  var canvas=document.getElementById("confetti"),ctx=canvas.getContext("2d"),pieces=[],raf=null;
+  var colors=["#bf0000","#ff7a59","#ffd166","#06d6a0","#118ab2","#7b61ff"];
+  function resize(){canvas.width=innerWidth;canvas.height=innerHeight;}
+  resize();addEventListener("resize",resize);
+  function burst(count){
+    if(reduced)return;
+    for(var n=0;n<count;n++){
+      pieces.push({x:innerWidth/2+(Math.random()-.5)*innerWidth*.5,y:innerHeight*.28,vx:(Math.random()-.5)*13,vy:-Math.random()*11-5,w:6+Math.random()*7,h:8+Math.random()*9,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3,color:colors[n%colors.length],life:110+Math.random()*50});
+    }
+    if(!raf)raf=requestAnimationFrame(tick);
+  }
+  function tick(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces=pieces.filter(function(p){return p.life>0&&p.y<canvas.height+30;});
+    pieces.forEach(function(p){
+      p.x+=p.vx;p.y+=p.vy;p.vy+=.32;p.vx*=.99;p.r+=p.vr;p.life--;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+    });
+    raf=pieces.length?requestAnimationFrame(tick):null;
+    if(!raf)ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  document.getElementById("confettiBtn").addEventListener("click",function(){burst(170);});
+  setTimeout(function(){burst(80);},700);
+})();
+</script>
 </body>
 </html>
